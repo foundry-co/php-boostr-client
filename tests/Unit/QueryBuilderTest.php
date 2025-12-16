@@ -11,23 +11,6 @@ describe('QueryBuilder', function () {
 
             expect($query->toArray())->toBe(['page' => 5]);
         });
-
-        it('sets per page limit', function () {
-            $query = QueryBuilder::make()->perPage(50);
-
-            expect($query->toArray())->toBe(['per_page' => 50]);
-        });
-
-        it('combines page and per page', function () {
-            $query = QueryBuilder::make()
-                ->page(3)
-                ->perPage(100);
-
-            expect($query->toArray())->toBe([
-                'page' => 3,
-                'per_page' => 100,
-            ]);
-        });
     });
 
     describe('date filtering', function () {
@@ -105,13 +88,11 @@ describe('QueryBuilder', function () {
         it('filter methods are chainable', function () {
             $query = QueryBuilder::make()
                 ->filterAll()
-                ->page(2)
-                ->perPage(50);
+                ->page(2);
 
             expect($query->toArray())->toBe([
                 'filter' => 'all',
                 'page' => 2,
-                'per_page' => 50,
             ]);
         });
     });
@@ -149,9 +130,9 @@ describe('QueryBuilder', function () {
         it('generates query string', function () {
             $query = QueryBuilder::make()
                 ->page(1)
-                ->perPage(50);
+                ->filter('all');
 
-            expect($query->toQueryString())->toBe('page=1&per_page=50');
+            expect($query->toQueryString())->toBe('page=1&filter=all');
         });
 
         it('encodes special characters', function () {
@@ -172,29 +153,29 @@ describe('QueryBuilder', function () {
             $query = QueryBuilder::make();
 
             expect($query->page(1))->toBeInstanceOf(QueryBuilder::class);
-            expect($query->perPage(50))->toBeInstanceOf(QueryBuilder::class);
             expect($query->where('key', 'value'))->toBeInstanceOf(QueryBuilder::class);
             expect($query->createdAfter('2023-01-01'))->toBeInstanceOf(QueryBuilder::class);
+            expect($query->filter('all'))->toBeInstanceOf(QueryBuilder::class);
         });
 
         it('can chain all methods', function () {
             $query = QueryBuilder::make()
                 ->page(2)
-                ->perPage(100)
                 ->createdAfter('2023-01-01')
                 ->createdBefore('2023-12-31')
                 ->updatedAfter('2023-06-01')
                 ->updatedBefore('2023-06-30')
+                ->filter('all')
                 ->where('status', 'active')
                 ->where('type', 'advertiser');
 
             expect($query->toArray())->toBe([
                 'page' => 2,
-                'per_page' => 100,
                 'created_start' => '2023-01-01',
                 'created_end' => '2023-12-31',
                 'updated_start' => '2023-06-01',
                 'updated_end' => '2023-06-30',
+                'filter' => 'all',
                 'status' => 'active',
                 'type' => 'advertiser',
             ]);

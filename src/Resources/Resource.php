@@ -36,14 +36,12 @@ abstract class Resource
         $params = $query instanceof QueryBuilder ? $query->toArray() : $query;
         $params = array_merge($this->defaultParams(), $params);
         $page = $params['page'] ?? 1;
-        $perPage = $params['per_page'] ?? 1000;
 
         $response = $this->client->get($this->endpoint(), $params);
 
         return new PaginatedResponse(
             data: $response,
             page: $page,
-            perPage: $perPage,
         );
     }
 
@@ -66,19 +64,20 @@ abstract class Resource
     /**
      * Paginate through all results.
      *
-     * @return \Generator<PaginatedResponse>
+     * @return \Generator<int, array>
      */
-    public function paginate(array|QueryBuilder $query = [], int $perPage = 1000): \Generator
+    public function paginate(array|QueryBuilder $query = []): \Generator
     {
         $params = $query instanceof QueryBuilder ? $query->toArray() : $query;
-        $params['per_page'] = $perPage;
         $page = 1;
 
         do {
             $params['page'] = $page;
             $response = $this->all($params);
 
-            yield $response;
+            foreach ($response as $item) {
+                yield $item;
+            }
 
             $page++;
         } while ($response->hasNextPage());
@@ -87,14 +86,8 @@ abstract class Resource
     /**
      * Get all items across all pages.
      */
-    public function allPages(array|QueryBuilder $query = [], int $perPage = 1000): array
+    public function allPages(array|QueryBuilder $query = []): array
     {
-        $allItems = [];
-
-        foreach ($this->paginate($query, $perPage) as $page) {
-            $allItems = array_merge($allItems, $page->toArray());
-        }
-
-        return $allItems;
+        return iterator_to_array($this->paginate($query));
     }
 }

@@ -27,8 +27,8 @@ $client->authenticate('user@example.com', 'password');
 $client->setToken('your-jwt-token');
 
 // Fetch resources
-$accounts = $client->accounts()->all();
-$account = $client->accounts()->find(123);
+$deals = $client->deals()->all();
+$deal = $client->deals()->find(123);
 ```
 
 ## Authentication
@@ -56,17 +56,26 @@ $client->setToken('existing-jwt-token');
 ### Basic Queries
 
 ```php
-// Get all accounts
-$accounts = $client->accounts()->all();
+// Get all deals (returns first page)
+$deals = $client->deals()->all();
 
-// Get a single account by ID
-$account = $client->accounts()->find(123);
+// Get a single deal by ID
+$deal = $client->deals()->find(123);
 
-// Pass query parameters as array
-$accounts = $client->accounts()->all([
-    'page' => 2,
-    'per_page' => 50,
-]);
+// Pass query parameters
+$deals = $client->deals()->all(['page' => 2]);
+```
+
+### Default Filter Behavior
+
+By default, all queries include `filter=all` which returns all records accessible to your account. Without this filter, the API only returns records owned by the authenticated user.
+
+```php
+// Default: returns all company records (filter=all)
+$deals = $client->deals()->all();
+
+// Override to get only your records
+$deals = $client->deals()->all(['filter' => 'mine']);
 ```
 
 ### Using QueryBuilder
@@ -78,19 +87,20 @@ use FoundryCo\Boostr\Support\QueryBuilder;
 
 $query = QueryBuilder::make()
     ->page(2)
-    ->perPage(100)
     ->createdAfter('2023-01-01')
     ->createdBefore('2023-12-31')
     ->updatedAfter('2023-06-01')
-    ->where('status', 'active');
+    ->filterMine();  // Override default filter=all
 
-$accounts = $client->accounts()->all($query);
+$deals = $client->deals()->all($query);
 ```
 
 #### Available QueryBuilder Methods
 
 - `page(int $page)` - Set page number
-- `perPage(int $perPage)` - Set results per page (max 1000)
+- `filter(string $filter)` - Set filter scope ('all', 'mine', etc.)
+- `filterAll()` - Shortcut for `filter('all')` (default behavior)
+- `filterMine()` - Shortcut for `filter('mine')` - only your records
 - `createdAfter(string|DateTimeInterface $date)` - Filter by created_at >= date
 - `createdBefore(string|DateTimeInterface $date)` - Filter by created_at <= date
 - `updatedAfter(string|DateTimeInterface $date)` - Filter by updated_at >= date
@@ -99,10 +109,12 @@ $accounts = $client->accounts()->all($query);
 
 ## Pagination
 
-API responses are wrapped in a `PaginatedResponse` object:
+The Boostr API uses fixed page sizes that vary by endpoint (typically 10-20 items per page). The API does not support custom page sizes.
+
+### Single Page
 
 ```php
-$response = $client->accounts()->all();
+$response = $client->deals()->all();
 
 // Get the data
 $data = $response->getData();
@@ -110,15 +122,8 @@ $data = $response->toArray();
 
 // Pagination info
 $page = $response->getPage();
-$perPage = $response->getPerPage();
-$totalCount = $response->getTotalCount();
-$totalPages = $response->getTotalPages();
-
-// Navigation
 $hasNext = $response->hasNextPage();
 $hasPrev = $response->hasPreviousPage();
-$nextPage = $response->getNextPage();
-$prevPage = $response->getPreviousPage();
 
 // Convenience methods
 $first = $response->first();
@@ -130,8 +135,8 @@ $count = count($response);
 $item = $response[0];
 
 // Iteration
-foreach ($response as $account) {
-    echo $account['name'];
+foreach ($response as $deal) {
+    echo $deal['name'];
 }
 ```
 
@@ -140,25 +145,22 @@ foreach ($response as $account) {
 To automatically paginate through all results:
 
 ```php
-// Returns a Generator for memory efficiency
-foreach ($client->accounts()->paginate() as $account) {
-    echo $account['name'];
+// Returns a Generator that yields individual items
+foreach ($client->deals()->paginate() as $deal) {
+    echo $deal['name'];
 }
 
-// Or get all results as an array
-$allAccounts = $client->accounts()->allPages();
+// Or get all results as an array (may use significant memory for large datasets)
+$allDeals = $client->deals()->allPages();
 ```
 
 ## Available Resources
 
 ### Standard Resources
 
-These resources support `all()` and `find()` methods:
+These resources support `all()`, `find()`, `paginate()`, and `allPages()` methods:
 
 ```php
-$client->accounts()->all();
-$client->accounts()->find($id);
-
 $client->activities()->all();
 $client->activities()->find($id);
 
@@ -192,9 +194,6 @@ $client->quotas()->find($id);
 $client->rateCards()->all();
 $client->rateCards()->find($id);
 
-$client->agreements()->all();
-$client->agreements()->find($id);
-
 $client->stages()->all();
 $client->stages()->find($id);
 
@@ -211,9 +210,6 @@ These resources only support listing (no individual retrieval):
 
 ```php
 $client->activityTypes()->all();
-$client->agreementStatuses()->all();
-$client->agreementTypes()->all();
-$client->trafficLineItems()->all();
 ```
 
 ### Nested Resources
@@ -270,7 +266,7 @@ try {
 }
 
 try {
-    $account = $client->accounts()->find(99999);
+    $deal = $client->deals()->find(99999);
 } catch (ApiException $e) {
     $statusCode = $e->getCode();       // HTTP status code
     $response = $e->getResponse();     // PSR-7 Response object
@@ -280,10 +276,10 @@ try {
 
 ## Custom Base URL
 
-By default, the client connects to `https://app.boostr.com/api/`. You can specify a different base URL:
+By default, the client connects to `https://app.boostr.com`. You can specify a different base URL:
 
 ```php
-$client = new BoostrClient('https://custom.boostr.com/api/');
+$client = new BoostrClient('https://custom.boostr.com');
 ```
 
 ## License

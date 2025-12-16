@@ -38,11 +38,10 @@ describe('Resource base functionality', function () {
                 createJsonResponse([['id' => 1]]),
             ]);
 
-            $result = $client->accounts()->all(['page' => 2, 'per_page' => 50]);
+            $result = $client->accounts()->all(['page' => 2]);
 
             expect($result)->toBeInstanceOf(PaginatedResponse::class);
             expect($result->getPage())->toBe(2);
-            expect($result->getPerPage())->toBe(50);
         });
 
         it('accepts QueryBuilder', function () {
@@ -50,12 +49,11 @@ describe('Resource base functionality', function () {
                 createJsonResponse([['id' => 1]]),
             ]);
 
-            $query = QueryBuilder::make()->page(3)->perPage(100);
+            $query = QueryBuilder::make()->page(3);
             $result = $client->accounts()->all($query);
 
             expect($result)->toBeInstanceOf(PaginatedResponse::class);
             expect($result->getPage())->toBe(3);
-            expect($result->getPerPage())->toBe(100);
         });
 
         it('applies filter=all by default', function () {

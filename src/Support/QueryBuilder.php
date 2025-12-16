@@ -17,13 +17,6 @@ class QueryBuilder
         return $this;
     }
 
-    public function perPage(int $perPage): self
-    {
-        $this->params['per_page'] = $perPage;
-
-        return $this;
-    }
-
     public function createdAfter(DateTimeInterface|string $date): self
     {
         $this->params['created_start'] = $this->formatDate($date);
