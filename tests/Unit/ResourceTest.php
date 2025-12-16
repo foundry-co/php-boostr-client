@@ -57,6 +57,39 @@ describe('Resource base functionality', function () {
             expect($result->getPage())->toBe(3);
             expect($result->getPerPage())->toBe(100);
         });
+
+        it('applies filter=all by default', function () {
+            $history = [];
+            $httpClient = createMockHttpClientWithHistory([
+                createJsonResponse([['id' => 1]]),
+            ], $history);
+
+            $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+            $client->setToken('test-token');
+            $client->accounts()->all();
+
+            expect($history)->toHaveCount(1);
+            $request = $history[0]['request'];
+            parse_str($request->getUri()->getQuery(), $query);
+            expect($query)->toHaveKey('filter');
+            expect($query['filter'])->toBe('all');
+        });
+
+        it('allows overriding the default filter', function () {
+            $history = [];
+            $httpClient = createMockHttpClientWithHistory([
+                createJsonResponse([['id' => 1]]),
+            ], $history);
+
+            $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+            $client->setToken('test-token');
+            $client->accounts()->all(['filter' => 'mine']);
+
+            expect($history)->toHaveCount(1);
+            $request = $history[0]['request'];
+            parse_str($request->getUri()->getQuery(), $query);
+            expect($query['filter'])->toBe('mine');
+        });
     });
 
     describe('find()', function () {

@@ -83,6 +83,39 @@ describe('QueryBuilder', function () {
         });
     });
 
+    describe('filter scope', function () {
+        it('sets filter with filter()', function () {
+            $query = QueryBuilder::make()->filter('all');
+
+            expect($query->toArray())->toBe(['filter' => 'all']);
+        });
+
+        it('sets filter to all with filterAll()', function () {
+            $query = QueryBuilder::make()->filterAll();
+
+            expect($query->toArray())->toBe(['filter' => 'all']);
+        });
+
+        it('sets filter to mine with filterMine()', function () {
+            $query = QueryBuilder::make()->filterMine();
+
+            expect($query->toArray())->toBe(['filter' => 'mine']);
+        });
+
+        it('filter methods are chainable', function () {
+            $query = QueryBuilder::make()
+                ->filterAll()
+                ->page(2)
+                ->perPage(50);
+
+            expect($query->toArray())->toBe([
+                'filter' => 'all',
+                'page' => 2,
+                'per_page' => 50,
+            ]);
+        });
+    });
+
     describe('custom filters', function () {
         it('adds custom where clause', function () {
             $query = QueryBuilder::make()->where('status', 'active');

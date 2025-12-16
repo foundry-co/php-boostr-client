@@ -46,11 +46,14 @@ class PaginatedResponse implements ArrayAccess, Countable, Iterator
 
     public function hasNextPage(): bool
     {
-        if ($this->totalCount === null) {
-            return count($this->data) >= $this->perPage;
+        if ($this->totalCount !== null) {
+            return ($this->page * $this->perPage) < $this->totalCount;
         }
 
-        return ($this->page * $this->perPage) < $this->totalCount;
+        // When total count is unknown, assume there's more if we got any results.
+        // This handles APIs that ignore per_page and return a fixed page size.
+        // The pagination loop will stop when it receives an empty page.
+        return count($this->data) > 0;
     }
 
     public function hasPreviousPage(): bool

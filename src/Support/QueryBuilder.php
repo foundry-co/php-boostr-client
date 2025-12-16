@@ -59,6 +59,23 @@ class QueryBuilder
         return $this;
     }
 
+    public function filter(string $filter): self
+    {
+        $this->params['filter'] = $filter;
+
+        return $this;
+    }
+
+    public function filterAll(): self
+    {
+        return $this->filter('all');
+    }
+
+    public function filterMine(): self
+    {
+        return $this->filter('mine');
+    }
+
     public function toArray(): array
     {
         return $this->params;

@@ -92,6 +92,8 @@ describe('PaginatedResponse', function () {
         });
 
         it('infers next page from result count when total unknown', function () {
+            // When total count is unknown, assume there's more if we have any data.
+            // This handles APIs that ignore per_page and return a fixed page size.
             $fullPage = new PaginatedResponse(
                 data: array_fill(0, 100, ['id' => 1]),
                 page: 1,
@@ -104,8 +106,15 @@ describe('PaginatedResponse', function () {
                 perPage: 100,
             );
 
+            $emptyPage = new PaginatedResponse(
+                data: [],
+                page: 2,
+                perPage: 100,
+            );
+
             expect($fullPage->hasNextPage())->toBeTrue();
-            expect($partialPage->hasNextPage())->toBeFalse();
+            expect($partialPage->hasNextPage())->toBeTrue(); // Has data, might have more
+            expect($emptyPage->hasNextPage())->toBeFalse(); // Empty means no more
         });
 
         it('detects previous page', function () {

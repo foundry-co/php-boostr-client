@@ -36,6 +36,18 @@ function createMockHttpClient(array $responses = []): \GuzzleHttp\Client
 }
 
 /**
+ * Create a mock HTTP client with history tracking.
+ */
+function createMockHttpClientWithHistory(array $responses, array &$history): \GuzzleHttp\Client
+{
+    $mock = new \GuzzleHttp\Handler\MockHandler($responses);
+    $handlerStack = \GuzzleHttp\HandlerStack::create($mock);
+    $handlerStack->push(\GuzzleHttp\Middleware::history($history));
+
+    return new \GuzzleHttp\Client(['handler' => $handlerStack]);
+}
+
+/**
  * Create a successful JSON response.
  */
 function createJsonResponse(array $body, int $status = 200): \GuzzleHttp\Psr7\Response

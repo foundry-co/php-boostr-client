@@ -21,11 +21,20 @@ abstract class Resource
     abstract protected function endpoint(): string;
 
     /**
+     * Get the default query parameters for this resource.
+     */
+    protected function defaultParams(): array
+    {
+        return ['filter' => 'all'];
+    }
+
+    /**
      * Get all items with optional filtering.
      */
     public function all(array|QueryBuilder $query = []): PaginatedResponse
     {
         $params = $query instanceof QueryBuilder ? $query->toArray() : $query;
+        $params = array_merge($this->defaultParams(), $params);
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 

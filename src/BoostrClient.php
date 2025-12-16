@@ -166,7 +166,7 @@ class BoostrClient
     {
         return [
             'Content-Type' => 'application/json;charset=UTF-8',
-            'Accept' => 'application/json',
+            'Accept' => 'application/vnd.boostr.dataexport, application/json',
             'Accept-Encoding' => 'gzip, deflate',
         ];
     }
@@ -178,7 +178,6 @@ class BoostrClient
     {
         return [
             'Authorization' => 'Bearer ' . $this->token,
-            'Accept' => self::API_VERSION_HEADER,
         ];
     }
 
