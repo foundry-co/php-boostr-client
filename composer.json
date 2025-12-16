@@ -1,0 +1,41 @@
+{
+    "name": "foundryco/boostr",
+    "description": "PHP client library for the Boostr API",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Josh",
+            "email": "josh@example.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "require-dev": {
+        "pestphp/pest": "^2.0",
+        "mockery/mockery": "^1.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "FoundryCo\\Boostr\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FoundryCo\\Boostr\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "pest"
+    }
+}
