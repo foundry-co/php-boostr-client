@@ -133,6 +133,50 @@ class BoostrClient
     }
 
     /**
+     * Make a POST request to the API.
+     *
+     * @throws AuthenticationException
+     * @throws ApiException
+     */
+    public function post(string $endpoint, array $data = []): array
+    {
+        return $this->request('POST', $endpoint, ['json' => $data]);
+    }
+
+    /**
+     * Make a PUT request to the API.
+     *
+     * @throws AuthenticationException
+     * @throws ApiException
+     */
+    public function put(string $endpoint, array $data = []): array
+    {
+        return $this->request('PUT', $endpoint, ['json' => $data]);
+    }
+
+    /**
+     * Make a PATCH request to the API.
+     *
+     * @throws AuthenticationException
+     * @throws ApiException
+     */
+    public function patch(string $endpoint, array $data = []): array
+    {
+        return $this->request('PATCH', $endpoint, ['json' => $data]);
+    }
+
+    /**
+     * Make a DELETE request to the API.
+     *
+     * @throws AuthenticationException
+     * @throws ApiException
+     */
+    public function delete(string $endpoint): array
+    {
+        return $this->request('DELETE', $endpoint);
+    }
+
+    /**
      * Make an API request.
      *
      * @throws AuthenticationException
