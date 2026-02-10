@@ -39,4 +39,56 @@ class IoLineItems extends Resource
     {
         return $this->client->get("/ios/{$ioId}/line_items/{$lineItemId}");
     }
+
+    /**
+     * Create a new line item for an IO.
+     *
+     * @param int $ioId The IO ID
+     * @param array $data Line item data (product_id, line_start_date, line_end_date, budget, etc.)
+     */
+    public function createForIo(int $ioId, array $data): array
+    {
+        return $this->client->post("/ios/{$ioId}/line_items", $data);
+    }
+
+    /**
+     * Update a line item for an IO.
+     *
+     * @param int $ioId The IO ID
+     * @param int $lineItemId The line item ID
+     * @param array $data Fields to update (line_start_date, line_end_date, budget, etc.)
+     */
+    public function updateForIo(int $ioId, int $lineItemId, array $data): array
+    {
+        return $this->client->put("/ios/{$ioId}/line_items/{$lineItemId}", $data);
+    }
+
+    /**
+     * Update the end date of a line item.
+     *
+     * @param int $ioId The IO ID
+     * @param int $lineItemId The line item ID
+     * @param string|\DateTimeInterface $endDate The new end date (Y-m-d format or DateTime)
+     */
+    public function updateEndDate(int $ioId, int $lineItemId, string|\DateTimeInterface $endDate): array
+    {
+        if ($endDate instanceof \DateTimeInterface) {
+            $endDate = $endDate->format('Y-m-d');
+        }
+
+        return $this->updateForIo($ioId, $lineItemId, [
+            'end_date' => $endDate,
+        ]);
+    }
+
+    /**
+     * Delete a line item from an IO.
+     *
+     * @param int $ioId The IO ID
+     * @param int $lineItemId The line item ID
+     */
+    public function deleteForIo(int $ioId, int $lineItemId): array
+    {
+        return $this->client->delete("/ios/{$ioId}/line_items/{$lineItemId}");
+    }
 }
