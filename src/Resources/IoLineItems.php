@@ -82,6 +82,19 @@ class IoLineItems extends Resource
     }
 
     /**
+     * Check if a line item has inventory/targeting attached.
+     *
+     * @param int $ioId The IO ID
+     * @param int $lineItemId The line item ID
+     */
+    public function hasInventory(int $ioId, int $lineItemId): bool
+    {
+        $lineItem = $this->findForIo($ioId, $lineItemId);
+
+        return !empty($lineItem['inventory_targetings_present']);
+    }
+
+    /**
      * Delete a line item from an IO.
      *
      * @param int $ioId The IO ID
