@@ -91,7 +91,7 @@ class IoLineItems extends Resource
     {
         $lineItem = $this->findForIo($ioId, $lineItemId);
 
-        return !empty($lineItem['inventory_targetings_present']);
+        return !empty($lineItem['inventory']);
     }
 
     /**

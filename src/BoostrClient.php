@@ -13,7 +13,6 @@ use FoundryCo\Boostr\Resources\Agreements;
 use FoundryCo\Boostr\Resources\AgreementStatuses;
 use FoundryCo\Boostr\Resources\AgreementTypes;
 use FoundryCo\Boostr\Resources\Contacts;
-use FoundryCo\Boostr\Resources\ContentFees;
 use FoundryCo\Boostr\Resources\Contracts;
 use FoundryCo\Boostr\Resources\DealProducts;
 use FoundryCo\Boostr\Resources\Deals;
@@ -210,7 +209,7 @@ class BoostrClient
     {
         return [
             'Content-Type' => 'application/json;charset=UTF-8',
-            'Accept' => 'application/vnd.boostr.dataexport, application/json',
+            'Accept' => 'application/vnd.boostr.public, application/json',
             'Accept-Encoding' => 'gzip, deflate',
         ];
     }
@@ -293,12 +292,7 @@ class BoostrClient
         return new Contacts($this);
     }
 
-    public function contentFees(): ContentFees
-    {
-        return new ContentFees($this);
-    }
-
-    public function contracts(): Contracts
+public function contracts(): Contracts
     {
         return new Contracts($this);
     }

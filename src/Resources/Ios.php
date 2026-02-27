@@ -12,15 +12,14 @@ class Ios extends Resource
     }
 
     /**
-     * Update an IO via the io_details endpoint.
+     * Update an IO.
      *
      * @param int $ioId The IO ID
      * @param array $data Fields to update (status, start_date, end_date, budget, etc.)
      */
     public function update(int $ioId, array $data): array
     {
-        return $this->client->put("/io_details/{$ioId}", [
-            'id' => $ioId,
+        return $this->client->put("/ios/{$ioId}", [
             'io' => $data,
         ]);
     }
