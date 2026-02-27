@@ -44,7 +44,8 @@ class BoostrClient
     protected string $baseUrl;
 
     protected const DEFAULT_BASE_URL = 'https://app.boostr.com';
-    protected const API_VERSION_HEADER = 'application/vnd.boostr.dataexport';
+    public const ACCEPT_PUBLIC = 'application/vnd.boostr.public, application/json';
+    public const ACCEPT_DATAEXPORT = 'application/vnd.boostr.dataexport, application/json';
 
     public function __construct(
         ?string $baseUrl = null,
@@ -126,9 +127,14 @@ class BoostrClient
      * @throws AuthenticationException
      * @throws ApiException
      */
-    public function get(string $endpoint, array $query = []): array
+    public function get(string $endpoint, array $query = [], ?string $accept = null): array
     {
-        return $this->request('GET', $endpoint, ['query' => $query]);
+        $options = ['query' => $query];
+        if ($accept !== null) {
+            $options['headers'] = ['Accept' => $accept];
+        }
+
+        return $this->request('GET', $endpoint, $options);
     }
 
     /**

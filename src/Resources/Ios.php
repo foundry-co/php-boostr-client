@@ -12,6 +12,20 @@ class Ios extends Resource
     }
 
     /**
+     * Find the IO for a given deal ID.
+     */
+    public function findByDeal(int $dealId): array
+    {
+        $deal = $this->client->get("/deals/{$dealId}", [], \FoundryCo\Boostr\BoostrClient::ACCEPT_DATAEXPORT);
+
+        if (empty($deal['io']['id'])) {
+            throw new \RuntimeException("No IO found for deal {$dealId}");
+        }
+
+        return $deal['io'];
+    }
+
+    /**
      * Update an IO.
      *
      * @param int $ioId The IO ID
