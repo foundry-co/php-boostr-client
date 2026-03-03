@@ -12,26 +12,38 @@ use FoundryCo\Boostr\Resources\ActivityTypes;
 use FoundryCo\Boostr\Resources\Agreements;
 use FoundryCo\Boostr\Resources\AgreementStatuses;
 use FoundryCo\Boostr\Resources\AgreementTypes;
+use FoundryCo\Boostr\Resources\BillingCredits;
 use FoundryCo\Boostr\Resources\Contacts;
+use FoundryCo\Boostr\Resources\ContentFees;
 use FoundryCo\Boostr\Resources\Contracts;
+use FoundryCo\Boostr\Resources\DealAccess;
 use FoundryCo\Boostr\Resources\DealProducts;
 use FoundryCo\Boostr\Resources\Deals;
 use FoundryCo\Boostr\Resources\DisplayLineItems;
-use FoundryCo\Boostr\Resources\Ios;
+use FoundryCo\Boostr\Resources\Integrations;
+use FoundryCo\Boostr\Resources\InventoryAttributeCategories;
+use FoundryCo\Boostr\Resources\InventoryAttributes;
+use FoundryCo\Boostr\Resources\InventoryItemPeriods;
+use FoundryCo\Boostr\Resources\InventoryItems;
+use FoundryCo\Boostr\Resources\IoInvoices;
 use FoundryCo\Boostr\Resources\IoLineItems;
+use FoundryCo\Boostr\Resources\Ios;
 use FoundryCo\Boostr\Resources\ItemizedCosts;
 use FoundryCo\Boostr\Resources\Leads;
 use FoundryCo\Boostr\Resources\MediaPlanLineItems;
 use FoundryCo\Boostr\Resources\MediaPlans;
+use FoundryCo\Boostr\Resources\MergeAccounts;
 use FoundryCo\Boostr\Resources\PmpItemDailyActuals;
 use FoundryCo\Boostr\Resources\PmpItems;
 use FoundryCo\Boostr\Resources\Pmps;
 use FoundryCo\Boostr\Resources\Products;
 use FoundryCo\Boostr\Resources\Quotas;
 use FoundryCo\Boostr\Resources\RateCards;
+use FoundryCo\Boostr\Resources\ReportItems;
 use FoundryCo\Boostr\Resources\Stages;
 use FoundryCo\Boostr\Resources\Teams;
 use FoundryCo\Boostr\Resources\TrafficLineItems;
+use FoundryCo\Boostr\Resources\Transactions;
 use FoundryCo\Boostr\Resources\Users;
 use GuzzleHttp\Client as HttpClient;
 use GuzzleHttp\Exception\GuzzleException;
@@ -298,7 +310,7 @@ class BoostrClient
         return new Contacts($this);
     }
 
-public function contracts(): Contracts
+    public function contracts(): Contracts
     {
         return new Contracts($this);
     }
@@ -411,5 +423,65 @@ public function contracts(): Contracts
     public function users(): Users
     {
         return new Users($this);
+    }
+
+    public function billingCredits(): BillingCredits
+    {
+        return new BillingCredits($this);
+    }
+
+    public function contentFees(): ContentFees
+    {
+        return new ContentFees($this);
+    }
+
+    public function dealAccess(): DealAccess
+    {
+        return new DealAccess($this);
+    }
+
+    public function integrations(): Integrations
+    {
+        return new Integrations($this);
+    }
+
+    public function inventoryAttributeCategories(): InventoryAttributeCategories
+    {
+        return new InventoryAttributeCategories($this);
+    }
+
+    public function inventoryAttributes(): InventoryAttributes
+    {
+        return new InventoryAttributes($this);
+    }
+
+    public function inventoryItems(): InventoryItems
+    {
+        return new InventoryItems($this);
+    }
+
+    public function inventoryItemPeriods(): InventoryItemPeriods
+    {
+        return new InventoryItemPeriods($this);
+    }
+
+    public function ioInvoices(): IoInvoices
+    {
+        return new IoInvoices($this);
+    }
+
+    public function mergeAccounts(): MergeAccounts
+    {
+        return new MergeAccounts($this);
+    }
+
+    public function reportItems(): ReportItems
+    {
+        return new ReportItems($this);
+    }
+
+    public function transactions(): Transactions
+    {
+        return new Transactions($this);
     }
 }

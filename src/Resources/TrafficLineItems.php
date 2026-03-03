@@ -18,4 +18,24 @@ class TrafficLineItems extends Resource
     {
         throw new \BadMethodCallException('Traffic line items do not support individual retrieval.');
     }
+
+    /**
+     * Create a new traffic line item.
+     */
+    public function create(array $data): array
+    {
+        return $this->client->post($this->endpoint(), [
+            'traffic_line_item' => $data,
+        ]);
+    }
+
+    /**
+     * Update a traffic line item.
+     */
+    public function update(int $id, array $data): array
+    {
+        return $this->client->put($this->endpoint() . "/{$id}", [
+            'traffic_line_item' => $data,
+        ]);
+    }
 }

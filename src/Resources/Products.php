@@ -10,4 +10,14 @@ class Products extends Resource
     {
         return '/products';
     }
+
+    /**
+     * Update a product.
+     */
+    public function update(int $id, array $data): array
+    {
+        return $this->client->put($this->endpoint() . "/{$id}", [
+            'product' => $data,
+        ]);
+    }
 }

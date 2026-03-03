@@ -55,4 +55,32 @@ class PmpItemDailyActuals extends Resource
     {
         return $this->client->get("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}");
     }
+
+    /**
+     * Create a new daily actual for a PMP item.
+     */
+    public function createForPmpItem(int $pmpId, int $pmpItemId, array $data): array
+    {
+        return $this->client->post("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals", [
+            'pmp_item_daily_actual' => $data,
+        ]);
+    }
+
+    /**
+     * Update a daily actual for a PMP item.
+     */
+    public function updateForPmpItem(int $pmpId, int $pmpItemId, int $dailyActualId, array $data): array
+    {
+        return $this->client->put("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}", [
+            'pmp_item_daily_actual' => $data,
+        ]);
+    }
+
+    /**
+     * Delete a daily actual from a PMP item.
+     */
+    public function deleteForPmpItem(int $pmpId, int $pmpItemId, int $dailyActualId): array
+    {
+        return $this->client->delete("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}");
+    }
 }

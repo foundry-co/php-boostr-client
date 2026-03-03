@@ -53,4 +53,12 @@ class Ios extends Resource
     {
         return $this->update($ioId, ['status' => 'Draft']);
     }
+
+    /**
+     * Delete an IO.
+     */
+    public function delete(int $ioId): array
+    {
+        return $this->client->delete("/ios/{$ioId}");
+    }
 }

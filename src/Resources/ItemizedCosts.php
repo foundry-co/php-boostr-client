@@ -55,4 +55,24 @@ class ItemizedCosts extends Resource
     {
         return $this->client->get("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs/{$itemizedCostId}");
     }
+
+    /**
+     * Create a new itemized cost for an IO line item.
+     */
+    public function createForLineItem(int $ioId, int $lineItemId, array $data): array
+    {
+        return $this->client->post("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs", [
+            'itemized_cost' => $data,
+        ]);
+    }
+
+    /**
+     * Update an itemized cost for an IO line item.
+     */
+    public function updateForLineItem(int $ioId, int $lineItemId, int $itemizedCostId, array $data): array
+    {
+        return $this->client->put("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs/{$itemizedCostId}", [
+            'itemized_cost' => $data,
+        ]);
+    }
 }

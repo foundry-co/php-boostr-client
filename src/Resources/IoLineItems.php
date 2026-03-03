@@ -48,7 +48,9 @@ class IoLineItems extends Resource
      */
     public function createForIo(int $ioId, array $data): array
     {
-        return $this->client->post("/ios/{$ioId}/line_items", $data);
+        return $this->client->post("/ios/{$ioId}/line_items", [
+            'line_item' => $data,
+        ]);
     }
 
     /**
@@ -60,7 +62,9 @@ class IoLineItems extends Resource
      */
     public function updateForIo(int $ioId, int $lineItemId, array $data): array
     {
-        return $this->client->put("/ios/{$ioId}/line_items/{$lineItemId}", $data);
+        return $this->client->put("/ios/{$ioId}/line_items/{$lineItemId}", [
+            'line_item' => $data,
+        ]);
     }
 
     /**

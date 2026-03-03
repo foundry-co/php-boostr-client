@@ -10,4 +10,32 @@ class Contacts extends Resource
     {
         return '/contacts';
     }
+
+    /**
+     * Create a new contact.
+     */
+    public function create(array $data): array
+    {
+        return $this->client->post($this->endpoint(), [
+            'contact' => $data,
+        ]);
+    }
+
+    /**
+     * Update a contact.
+     */
+    public function update(int $id, array $data): array
+    {
+        return $this->client->put($this->endpoint() . "/{$id}", [
+            'contact' => $data,
+        ]);
+    }
+
+    /**
+     * Delete a contact.
+     */
+    public function delete(int $id): array
+    {
+        return $this->client->delete($this->endpoint() . "/{$id}");
+    }
 }

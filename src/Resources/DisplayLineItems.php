@@ -39,4 +39,24 @@ class DisplayLineItems extends Resource
     {
         return $this->client->get("/ios/{$ioId}/display_line_items/{$displayLineItemId}");
     }
+
+    /**
+     * Create a new display line item for an IO.
+     */
+    public function createForIo(int $ioId, array $data): array
+    {
+        return $this->client->post("/ios/{$ioId}/display_line_items", [
+            'display_line_item' => $data,
+        ]);
+    }
+
+    /**
+     * Update a display line item for an IO.
+     */
+    public function updateForIo(int $ioId, int $displayLineItemId, array $data): array
+    {
+        return $this->client->put("/ios/{$ioId}/display_line_items/{$displayLineItemId}", [
+            'display_line_item' => $data,
+        ]);
+    }
 }

@@ -39,4 +39,32 @@ class DealProducts extends Resource
     {
         return $this->client->get("/deals/{$dealId}/deal_products/{$dealProductId}");
     }
+
+    /**
+     * Create a new deal product for a deal.
+     */
+    public function createForDeal(int $dealId, array $data): array
+    {
+        return $this->client->post("/deals/{$dealId}/deal_products", [
+            'deal_product' => $data,
+        ]);
+    }
+
+    /**
+     * Update a deal product for a deal.
+     */
+    public function updateForDeal(int $dealId, int $dealProductId, array $data): array
+    {
+        return $this->client->put("/deals/{$dealId}/deal_products/{$dealProductId}", [
+            'deal_product' => $data,
+        ]);
+    }
+
+    /**
+     * Delete a deal product from a deal.
+     */
+    public function deleteForDeal(int $dealId, int $dealProductId): array
+    {
+        return $this->client->delete("/deals/{$dealId}/deal_products/{$dealProductId}");
+    }
 }

@@ -55,4 +55,24 @@ class MediaPlanLineItems extends Resource
     {
         return $this->client->get("/media_plans/{$mediaPlanId}/line_items/{$lineItemId}");
     }
+
+    /**
+     * Create a new line item for a media plan.
+     */
+    public function createForMediaPlan(int $mediaPlanId, array $data): array
+    {
+        return $this->client->post("/media_plans/{$mediaPlanId}/line_items", [
+            'line_item' => $data,
+        ]);
+    }
+
+    /**
+     * Update a line item for a media plan.
+     */
+    public function updateForMediaPlan(int $mediaPlanId, int $lineItemId, array $data): array
+    {
+        return $this->client->put("/media_plans/{$mediaPlanId}/line_items/{$lineItemId}", [
+            'line_item' => $data,
+        ]);
+    }
 }

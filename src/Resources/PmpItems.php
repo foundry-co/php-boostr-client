@@ -55,4 +55,32 @@ class PmpItems extends Resource
     {
         return $this->client->get("/pmps/{$pmpId}/pmp_items/{$pmpItemId}");
     }
+
+    /**
+     * Create a new item for a PMP.
+     */
+    public function createForPmp(int $pmpId, array $data): array
+    {
+        return $this->client->post("/pmps/{$pmpId}/pmp_items", [
+            'pmp_item' => $data,
+        ]);
+    }
+
+    /**
+     * Update an item for a PMP.
+     */
+    public function updateForPmp(int $pmpId, int $pmpItemId, array $data): array
+    {
+        return $this->client->put("/pmps/{$pmpId}/pmp_items/{$pmpItemId}", [
+            'pmp_item' => $data,
+        ]);
+    }
+
+    /**
+     * Delete an item from a PMP.
+     */
+    public function deleteForPmp(int $pmpId, int $pmpItemId): array
+    {
+        return $this->client->delete("/pmps/{$pmpId}/pmp_items/{$pmpItemId}");
+    }
 }
