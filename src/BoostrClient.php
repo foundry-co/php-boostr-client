@@ -6,6 +6,7 @@ namespace FoundryCo\Boostr;
 
 use FoundryCo\Boostr\Exceptions\ApiException;
 use FoundryCo\Boostr\Exceptions\AuthenticationException;
+use FoundryCo\Boostr\Requests\AuthenticateRequest;
 use FoundryCo\Boostr\Resources\Accounts;
 use FoundryCo\Boostr\Resources\Activities;
 use FoundryCo\Boostr\Resources\ActivityTypes;
@@ -45,29 +46,17 @@ use FoundryCo\Boostr\Resources\Teams;
 use FoundryCo\Boostr\Resources\TrafficLineItems;
 use FoundryCo\Boostr\Resources\Transactions;
 use FoundryCo\Boostr\Resources\Users;
-use GuzzleHttp\Client as HttpClient;
-use GuzzleHttp\Exception\GuzzleException;
-use Psr\Http\Message\ResponseInterface;
+use Saloon\Http\Faking\MockClient;
 
 class BoostrClient
 {
-    protected HttpClient $httpClient;
-    protected ?string $token = null;
-    protected string $baseUrl;
-
-    protected const DEFAULT_BASE_URL = 'https://app.boostr.com';
-    public const ACCEPT_PUBLIC = 'application/vnd.boostr.public, application/json';
-    public const ACCEPT_DATAEXPORT = 'application/vnd.boostr.dataexport, application/json';
+    protected BoostrConnector $connector;
 
     public function __construct(
         ?string $baseUrl = null,
-        ?HttpClient $httpClient = null,
+        ?BoostrConnector $connector = null,
     ) {
-        $this->baseUrl = rtrim($baseUrl ?? self::DEFAULT_BASE_URL, '/');
-        $this->httpClient = $httpClient ?? new HttpClient([
-            'base_uri' => $this->baseUrl,
-            'timeout' => 30,
-        ]);
+        $this->connector = $connector ?? new BoostrConnector($baseUrl ?? 'https://app.boostr.com');
     }
 
     /**
@@ -79,32 +68,19 @@ class BoostrClient
     public function authenticate(string $email, string $password): self
     {
         try {
-            $response = $this->httpClient->post('/api/user_token', [
-                'headers' => $this->getBaseHeaders(),
-                'json' => [
-                    'auth' => [
-                        'email' => $email,
-                        'password' => $password,
-                    ],
-                ],
-            ]);
-
-            $data = $this->decodeResponse($response);
-
-            if (!isset($data['jwt'])) {
-                throw AuthenticationException::invalidCredentials();
-            }
-
-            $this->token = $data['jwt'];
-
-            return $this;
-        } catch (GuzzleException $e) {
-            if ($e->getCode() === 401) {
-                throw AuthenticationException::invalidCredentials();
-            }
-
-            throw new ApiException($e->getMessage(), $e->getCode(), $e);
+            $response = $this->connector->send(new AuthenticateRequest($email, $password));
+            $data = $response->json();
+        } catch (AuthenticationException) {
+            throw AuthenticationException::invalidCredentials();
         }
+
+        if (empty($data['jwt'])) {
+            throw AuthenticationException::invalidCredentials();
+        }
+
+        $this->connector->withTokenAuth($data['jwt']);
+
+        return $this;
     }
 
     /**
@@ -112,7 +88,7 @@ class BoostrClient
      */
     public function setToken(string $token): self
     {
-        $this->token = $token;
+        $this->connector->withTokenAuth($token);
 
         return $this;
     }
@@ -122,7 +98,13 @@ class BoostrClient
      */
     public function getToken(): ?string
     {
-        return $this->token;
+        $auth = $this->connector->getAuthenticator();
+
+        if ($auth instanceof \Saloon\Http\Auth\TokenAuthenticator) {
+            return $auth->token;
+        }
+
+        return null;
     }
 
     /**
@@ -130,358 +112,221 @@ class BoostrClient
      */
     public function isAuthenticated(): bool
     {
-        return $this->token !== null;
+        return $this->connector->getAuthenticator() !== null;
     }
 
     /**
-     * Make a GET request to the API.
-     *
-     * @throws AuthenticationException
-     * @throws ApiException
+     * Expose the connector for testing or advanced usage.
      */
-    public function get(string $endpoint, array $query = [], ?string $accept = null): array
+    public function getConnector(): BoostrConnector
     {
-        $options = ['query' => $query];
-        if ($accept !== null) {
-            $options['headers'] = ['Accept' => $accept];
-        }
-
-        return $this->request('GET', $endpoint, $options);
+        return $this->connector;
     }
 
     /**
-     * Make a POST request to the API.
-     *
-     * @throws AuthenticationException
-     * @throws ApiException
+     * Attach a Saloon MockClient for testing.
      */
-    public function post(string $endpoint, array $data = []): array
+    public function withMockClient(MockClient $mockClient): self
     {
-        return $this->request('POST', $endpoint, ['json' => $data]);
-    }
+        $this->connector->withMockClient($mockClient);
 
-    /**
-     * Make a PUT request to the API.
-     *
-     * @throws AuthenticationException
-     * @throws ApiException
-     */
-    public function put(string $endpoint, array $data = []): array
-    {
-        return $this->request('PUT', $endpoint, ['json' => $data]);
-    }
-
-    /**
-     * Make a PATCH request to the API.
-     *
-     * @throws AuthenticationException
-     * @throws ApiException
-     */
-    public function patch(string $endpoint, array $data = []): array
-    {
-        return $this->request('PATCH', $endpoint, ['json' => $data]);
-    }
-
-    /**
-     * Make a DELETE request to the API.
-     *
-     * @throws AuthenticationException
-     * @throws ApiException
-     */
-    public function delete(string $endpoint): array
-    {
-        return $this->request('DELETE', $endpoint);
-    }
-
-    /**
-     * Make an API request.
-     *
-     * @throws AuthenticationException
-     * @throws ApiException
-     */
-    public function request(string $method, string $endpoint, array $options = []): array
-    {
-        if (!$this->isAuthenticated()) {
-            throw AuthenticationException::missingToken();
-        }
-
-        $options['headers'] = array_merge(
-            $this->getBaseHeaders(),
-            $this->getAuthHeaders(),
-            $options['headers'] ?? []
-        );
-
-        try {
-            $response = $this->httpClient->request($method, '/api' . $endpoint, $options);
-
-            return $this->decodeResponse($response);
-        } catch (GuzzleException $e) {
-            $this->handleGuzzleException($e);
-        }
-    }
-
-    /**
-     * Get the base headers for all requests.
-     */
-    protected function getBaseHeaders(): array
-    {
-        return [
-            'Content-Type' => 'application/json;charset=UTF-8',
-            'Accept' => 'application/vnd.boostr.public, application/json',
-            'Accept-Encoding' => 'gzip, deflate',
-        ];
-    }
-
-    /**
-     * Get the authentication headers.
-     */
-    protected function getAuthHeaders(): array
-    {
-        return [
-            'Authorization' => 'Bearer ' . $this->token,
-        ];
-    }
-
-    /**
-     * Decode a JSON response.
-     */
-    protected function decodeResponse(ResponseInterface $response): array
-    {
-        $body = (string) $response->getBody();
-
-        if (empty($body)) {
-            return [];
-        }
-
-        $decoded = json_decode($body, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new ApiException('Failed to decode JSON response: ' . json_last_error_msg());
-        }
-
-        return $decoded;
-    }
-
-    /**
-     * Handle Guzzle exceptions.
-     *
-     * @throws ApiException
-     * @throws AuthenticationException
-     */
-    protected function handleGuzzleException(GuzzleException $e): never
-    {
-        if (method_exists($e, 'getResponse') && $e->getResponse() !== null) {
-            $response = $e->getResponse();
-            $statusCode = $response->getStatusCode();
-
-            if ($statusCode === 401) {
-                throw AuthenticationException::tokenExpired();
-            }
-
-            if ($statusCode === 429) {
-                throw ApiException::rateLimited();
-            }
-
-            throw ApiException::fromResponse($response);
-        }
-
-        throw new ApiException($e->getMessage(), (int) $e->getCode(), $e);
+        return $this;
     }
 
     // Resource accessors
 
     public function activities(): Activities
     {
-        return new Activities($this);
+        return new Activities($this->connector);
     }
 
     public function activityTypes(): ActivityTypes
     {
-        return new ActivityTypes($this);
+        return new ActivityTypes($this->connector);
     }
 
     public function accounts(): Accounts
     {
-        return new Accounts($this);
+        return new Accounts($this->connector);
     }
 
     public function contacts(): Contacts
     {
-        return new Contacts($this);
+        return new Contacts($this->connector);
     }
 
     public function contracts(): Contracts
     {
-        return new Contracts($this);
+        return new Contracts($this->connector);
     }
 
     public function dealProducts(): DealProducts
     {
-        return new DealProducts($this);
+        return new DealProducts($this->connector);
     }
 
     public function deals(): Deals
     {
-        return new Deals($this);
+        return new Deals($this->connector);
     }
 
     public function displayLineItems(): DisplayLineItems
     {
-        return new DisplayLineItems($this);
+        return new DisplayLineItems($this->connector);
     }
 
     public function ios(): Ios
     {
-        return new Ios($this);
+        return new Ios($this->connector);
     }
 
     public function ioLineItems(): IoLineItems
     {
-        return new IoLineItems($this);
+        return new IoLineItems($this->connector);
     }
 
     public function itemizedCosts(): ItemizedCosts
     {
-        return new ItemizedCosts($this);
+        return new ItemizedCosts($this->connector);
     }
 
     public function leads(): Leads
     {
-        return new Leads($this);
+        return new Leads($this->connector);
     }
 
     public function mediaPlans(): MediaPlans
     {
-        return new MediaPlans($this);
+        return new MediaPlans($this->connector);
     }
 
     public function mediaPlanLineItems(): MediaPlanLineItems
     {
-        return new MediaPlanLineItems($this);
+        return new MediaPlanLineItems($this->connector);
     }
 
     public function pmps(): Pmps
     {
-        return new Pmps($this);
+        return new Pmps($this->connector);
     }
 
     public function pmpItems(): PmpItems
     {
-        return new PmpItems($this);
+        return new PmpItems($this->connector);
     }
 
     public function pmpItemDailyActuals(): PmpItemDailyActuals
     {
-        return new PmpItemDailyActuals($this);
+        return new PmpItemDailyActuals($this->connector);
     }
 
     public function products(): Products
     {
-        return new Products($this);
+        return new Products($this->connector);
     }
 
     public function quotas(): Quotas
     {
-        return new Quotas($this);
+        return new Quotas($this->connector);
     }
 
     public function rateCards(): RateCards
     {
-        return new RateCards($this);
+        return new RateCards($this->connector);
     }
 
     public function agreements(): Agreements
     {
-        return new Agreements($this);
+        return new Agreements($this->connector);
     }
 
     public function agreementStatuses(): AgreementStatuses
     {
-        return new AgreementStatuses($this);
+        return new AgreementStatuses($this->connector);
     }
 
     public function agreementTypes(): AgreementTypes
     {
-        return new AgreementTypes($this);
+        return new AgreementTypes($this->connector);
     }
 
     public function stages(): Stages
     {
-        return new Stages($this);
+        return new Stages($this->connector);
     }
 
     public function teams(): Teams
     {
-        return new Teams($this);
+        return new Teams($this->connector);
     }
 
     public function trafficLineItems(): TrafficLineItems
     {
-        return new TrafficLineItems($this);
+        return new TrafficLineItems($this->connector);
     }
 
     public function users(): Users
     {
-        return new Users($this);
+        return new Users($this->connector);
     }
 
     public function billingCredits(): BillingCredits
     {
-        return new BillingCredits($this);
+        return new BillingCredits($this->connector);
     }
 
     public function contentFees(): ContentFees
     {
-        return new ContentFees($this);
+        return new ContentFees($this->connector);
     }
 
     public function dealAccess(): DealAccess
     {
-        return new DealAccess($this);
+        return new DealAccess($this->connector);
     }
 
     public function integrations(): Integrations
     {
-        return new Integrations($this);
+        return new Integrations($this->connector);
     }
 
     public function inventoryAttributeCategories(): InventoryAttributeCategories
     {
-        return new InventoryAttributeCategories($this);
+        return new InventoryAttributeCategories($this->connector);
     }
 
     public function inventoryAttributes(): InventoryAttributes
     {
-        return new InventoryAttributes($this);
+        return new InventoryAttributes($this->connector);
     }
 
     public function inventoryItems(): InventoryItems
     {
-        return new InventoryItems($this);
+        return new InventoryItems($this->connector);
     }
 
     public function inventoryItemPeriods(): InventoryItemPeriods
     {
-        return new InventoryItemPeriods($this);
+        return new InventoryItemPeriods($this->connector);
     }
 
     public function ioInvoices(): IoInvoices
     {
-        return new IoInvoices($this);
+        return new IoInvoices($this->connector);
     }
 
     public function mergeAccounts(): MergeAccounts
     {
-        return new MergeAccounts($this);
+        return new MergeAccounts($this->connector);
     }
 
     public function reportItems(): ReportItems
     {
-        return new ReportItems($this);
+        return new ReportItems($this->connector);
     }
 
     public function transactions(): Transactions
     {
-        return new Transactions($this);
+        return new Transactions($this->connector);
     }
 }

@@ -39,7 +39,7 @@ class MediaPlanLineItems extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/media_plans/{$mediaPlanId}/line_items", $params);
+        $response = $this->httpGet("/media_plans/{$mediaPlanId}/line_items", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -53,7 +53,7 @@ class MediaPlanLineItems extends Resource
      */
     public function findForMediaPlan(int $mediaPlanId, int $lineItemId): array
     {
-        return $this->client->get("/media_plans/{$mediaPlanId}/line_items/{$lineItemId}");
+        return $this->httpGet("/media_plans/{$mediaPlanId}/line_items/{$lineItemId}");
     }
 
     /**
@@ -61,7 +61,7 @@ class MediaPlanLineItems extends Resource
      */
     public function createForMediaPlan(int $mediaPlanId, array $data): array
     {
-        return $this->client->post("/media_plans/{$mediaPlanId}/line_items", [
+        return $this->httpPost("/media_plans/{$mediaPlanId}/line_items", [
             'line_item' => $data,
         ]);
     }
@@ -71,7 +71,7 @@ class MediaPlanLineItems extends Resource
      */
     public function updateForMediaPlan(int $mediaPlanId, int $lineItemId, array $data): array
     {
-        return $this->client->put("/media_plans/{$mediaPlanId}/line_items/{$lineItemId}", [
+        return $this->httpPut("/media_plans/{$mediaPlanId}/line_items/{$lineItemId}", [
             'line_item' => $data,
         ]);
     }

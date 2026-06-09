@@ -23,7 +23,7 @@ class IoLineItems extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/ios/{$ioId}/line_items", $params);
+        $response = $this->httpGet("/ios/{$ioId}/line_items", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -37,7 +37,7 @@ class IoLineItems extends Resource
      */
     public function findForIo(int $ioId, int $lineItemId): array
     {
-        return $this->client->get("/ios/{$ioId}/line_items/{$lineItemId}");
+        return $this->httpGet("/ios/{$ioId}/line_items/{$lineItemId}");
     }
 
     /**
@@ -48,7 +48,7 @@ class IoLineItems extends Resource
      */
     public function createForIo(int $ioId, array $data): array
     {
-        return $this->client->post("/ios/{$ioId}/line_items", [
+        return $this->httpPost("/ios/{$ioId}/line_items", [
             'line_item' => $data,
         ]);
     }
@@ -62,7 +62,7 @@ class IoLineItems extends Resource
      */
     public function updateForIo(int $ioId, int $lineItemId, array $data): array
     {
-        return $this->client->put("/ios/{$ioId}/line_items/{$lineItemId}", [
+        return $this->httpPut("/ios/{$ioId}/line_items/{$lineItemId}", [
             'line_item' => $data,
         ]);
     }
@@ -106,6 +106,6 @@ class IoLineItems extends Resource
      */
     public function deleteForIo(int $ioId, int $lineItemId): array
     {
-        return $this->client->delete("/ios/{$ioId}/line_items/{$lineItemId}");
+        return $this->httpDelete("/ios/{$ioId}/line_items/{$lineItemId}");
     }
 }

@@ -24,7 +24,7 @@ class Integrations extends Resource
      */
     public function create(array $data): array
     {
-        return $this->client->post($this->endpoint(), [
+        return $this->httpPost($this->endpoint(), [
             'integration' => $data,
         ]);
     }
@@ -34,7 +34,7 @@ class Integrations extends Resource
      */
     public function update(int $id, array $data): array
     {
-        return $this->client->put($this->endpoint() . "/{$id}", [
+        return $this->httpPut($this->endpoint() . "/{$id}", [
             'integration' => $data,
         ]);
     }

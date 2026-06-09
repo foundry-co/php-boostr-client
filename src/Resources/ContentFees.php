@@ -23,7 +23,7 @@ class ContentFees extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/ios/{$ioId}/content_fees", $params);
+        $response = $this->httpGet("/ios/{$ioId}/content_fees", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -37,7 +37,7 @@ class ContentFees extends Resource
      */
     public function findForIo(int $ioId, int $contentFeeId): array
     {
-        return $this->client->get("/ios/{$ioId}/content_fees/{$contentFeeId}");
+        return $this->httpGet("/ios/{$ioId}/content_fees/{$contentFeeId}");
     }
 
     /**
@@ -45,7 +45,7 @@ class ContentFees extends Resource
      */
     public function createForIo(int $ioId, array $data): array
     {
-        return $this->client->post("/ios/{$ioId}/content_fees", [
+        return $this->httpPost("/ios/{$ioId}/content_fees", [
             'content_fee' => $data,
         ]);
     }
@@ -55,7 +55,7 @@ class ContentFees extends Resource
      */
     public function updateForIo(int $ioId, int $contentFeeId, array $data): array
     {
-        return $this->client->put("/ios/{$ioId}/content_fees/{$contentFeeId}", [
+        return $this->httpPut("/ios/{$ioId}/content_fees/{$contentFeeId}", [
             'content_fee' => $data,
         ]);
     }

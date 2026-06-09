@@ -39,7 +39,7 @@ class ItemizedCosts extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs", $params);
+        $response = $this->httpGet("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -53,7 +53,7 @@ class ItemizedCosts extends Resource
      */
     public function findForLineItem(int $ioId, int $lineItemId, int $itemizedCostId): array
     {
-        return $this->client->get("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs/{$itemizedCostId}");
+        return $this->httpGet("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs/{$itemizedCostId}");
     }
 
     /**
@@ -61,7 +61,7 @@ class ItemizedCosts extends Resource
      */
     public function createForLineItem(int $ioId, int $lineItemId, array $data): array
     {
-        return $this->client->post("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs", [
+        return $this->httpPost("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs", [
             'itemized_cost' => $data,
         ]);
     }
@@ -71,7 +71,7 @@ class ItemizedCosts extends Resource
      */
     public function updateForLineItem(int $ioId, int $lineItemId, int $itemizedCostId, array $data): array
     {
-        return $this->client->put("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs/{$itemizedCostId}", [
+        return $this->httpPut("/ios/{$ioId}/line_items/{$lineItemId}/itemized_costs/{$itemizedCostId}", [
             'itemized_cost' => $data,
         ]);
     }

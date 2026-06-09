@@ -39,7 +39,7 @@ class PmpItems extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/pmps/{$pmpId}/pmp_items", $params);
+        $response = $this->httpGet("/pmps/{$pmpId}/pmp_items", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -53,7 +53,7 @@ class PmpItems extends Resource
      */
     public function findForPmp(int $pmpId, int $pmpItemId): array
     {
-        return $this->client->get("/pmps/{$pmpId}/pmp_items/{$pmpItemId}");
+        return $this->httpGet("/pmps/{$pmpId}/pmp_items/{$pmpItemId}");
     }
 
     /**
@@ -61,7 +61,7 @@ class PmpItems extends Resource
      */
     public function createForPmp(int $pmpId, array $data): array
     {
-        return $this->client->post("/pmps/{$pmpId}/pmp_items", [
+        return $this->httpPost("/pmps/{$pmpId}/pmp_items", [
             'pmp_item' => $data,
         ]);
     }
@@ -71,7 +71,7 @@ class PmpItems extends Resource
      */
     public function updateForPmp(int $pmpId, int $pmpItemId, array $data): array
     {
-        return $this->client->put("/pmps/{$pmpId}/pmp_items/{$pmpItemId}", [
+        return $this->httpPut("/pmps/{$pmpId}/pmp_items/{$pmpItemId}", [
             'pmp_item' => $data,
         ]);
     }
@@ -81,6 +81,6 @@ class PmpItems extends Resource
      */
     public function deleteForPmp(int $pmpId, int $pmpItemId): array
     {
-        return $this->client->delete("/pmps/{$pmpId}/pmp_items/{$pmpItemId}");
+        return $this->httpDelete("/pmps/{$pmpId}/pmp_items/{$pmpItemId}");
     }
 }

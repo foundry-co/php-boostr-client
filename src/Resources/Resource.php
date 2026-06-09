@@ -4,66 +4,51 @@ declare(strict_types=1);
 
 namespace FoundryCo\Boostr\Resources;
 
-use FoundryCo\Boostr\BoostrClient;
+use FoundryCo\Boostr\BoostrConnector;
+use FoundryCo\Boostr\Requests\DeleteRequest;
+use FoundryCo\Boostr\Requests\GetRequest;
+use FoundryCo\Boostr\Requests\PatchRequest;
+use FoundryCo\Boostr\Requests\PostRequest;
+use FoundryCo\Boostr\Requests\PutRequest;
 use FoundryCo\Boostr\Support\PaginatedResponse;
 use FoundryCo\Boostr\Support\QueryBuilder;
 
 abstract class Resource
 {
     public function __construct(
-        protected BoostrClient $client,
+        protected BoostrConnector $client,
     ) {
     }
 
-    /**
-     * Get the base endpoint for this resource.
-     */
     abstract protected function endpoint(): string;
 
-    /**
-     * Get the default query parameters for this resource.
-     */
     protected function defaultParams(): array
     {
         return ['filter' => 'all'];
     }
 
-    /**
-     * Get all items with optional filtering.
-     */
     public function all(array|QueryBuilder $query = []): PaginatedResponse
     {
         $params = $query instanceof QueryBuilder ? $query->toArray() : $query;
         $params = array_merge($this->defaultParams(), $params);
         $page = $params['page'] ?? 1;
 
-        $response = $this->client->get($this->endpoint(), $params);
+        $data = $this->httpGet($this->endpoint(), $params);
 
-        return new PaginatedResponse(
-            data: $response,
-            page: $page,
-        );
+        return new PaginatedResponse(data: $data, page: $page);
     }
 
-    /**
-     * Get a single item by ID.
-     */
     public function find(int|string $id): array
     {
-        return $this->client->get($this->endpoint() . '/' . $id);
+        return $this->httpGet($this->endpoint() . '/' . $id);
     }
 
-    /**
-     * Create a new query builder instance.
-     */
     public function query(): QueryBuilder
     {
         return new QueryBuilder();
     }
 
     /**
-     * Paginate through all results.
-     *
      * @return \Generator<int, array>
      */
     public function paginate(array|QueryBuilder $query = []): \Generator
@@ -83,11 +68,35 @@ abstract class Resource
         } while ($response->hasNextPage());
     }
 
-    /**
-     * Get all items across all pages.
-     */
     public function allPages(array|QueryBuilder $query = []): array
     {
         return iterator_to_array($this->paginate($query));
+    }
+
+    // HTTP helpers
+
+    protected function httpGet(string $endpoint, array $query = [], ?string $accept = null): array
+    {
+        return $this->client->send(new GetRequest($endpoint, $query, $accept))->json() ?? [];
+    }
+
+    protected function httpPost(string $endpoint, array $data = []): array
+    {
+        return $this->client->send(new PostRequest($endpoint, $data))->json() ?? [];
+    }
+
+    protected function httpPut(string $endpoint, array $data = []): array
+    {
+        return $this->client->send(new PutRequest($endpoint, $data))->json() ?? [];
+    }
+
+    protected function httpPatch(string $endpoint, array $data = []): array
+    {
+        return $this->client->send(new PatchRequest($endpoint, $data))->json() ?? [];
+    }
+
+    protected function httpDelete(string $endpoint, array $data = []): array
+    {
+        return $this->client->send(new DeleteRequest($endpoint, $data))->json() ?? [];
     }
 }

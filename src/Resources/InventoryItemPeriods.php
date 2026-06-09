@@ -39,7 +39,7 @@ class InventoryItemPeriods extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/settings/inventory_managements/items/{$itemId}/available_periods", $params);
+        $response = $this->httpGet("/settings/inventory_managements/items/{$itemId}/available_periods", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -56,7 +56,7 @@ class InventoryItemPeriods extends Resource
      */
     public function createForItem(int $itemId, array $periods): array
     {
-        return $this->client->post("/settings/inventory_managements/items/{$itemId}/available_periods", [
+        return $this->httpPost("/settings/inventory_managements/items/{$itemId}/available_periods", [
             'periods' => $periods,
         ]);
     }
@@ -66,7 +66,7 @@ class InventoryItemPeriods extends Resource
      */
     public function updateForItem(int $itemId, int $periodId, array $data): array
     {
-        return $this->client->put("/settings/inventory_managements/items/{$itemId}/available_periods/{$periodId}", $data);
+        return $this->httpPut("/settings/inventory_managements/items/{$itemId}/available_periods/{$periodId}", $data);
     }
 
     /**
@@ -74,6 +74,6 @@ class InventoryItemPeriods extends Resource
      */
     public function deleteForItem(int $itemId, int $periodId): array
     {
-        return $this->client->delete("/settings/inventory_managements/items/{$itemId}/available_periods/{$periodId}");
+        return $this->httpDelete("/settings/inventory_managements/items/{$itemId}/available_periods/{$periodId}");
     }
 }

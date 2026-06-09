@@ -27,7 +27,7 @@ class InventoryAttributes extends Resource
      */
     public function create(array $data): array
     {
-        return $this->client->post($this->endpoint(), [
+        return $this->httpPost($this->endpoint(), [
             'attributes' => $data,
         ]);
     }
@@ -37,7 +37,7 @@ class InventoryAttributes extends Resource
      */
     public function update(int $id, array $data): array
     {
-        return $this->client->put($this->endpoint() . "/{$id}", $data);
+        return $this->httpPut($this->endpoint() . "/{$id}", $data);
     }
 
     /**
@@ -45,6 +45,6 @@ class InventoryAttributes extends Resource
      */
     public function delete(int $id): array
     {
-        return $this->client->delete($this->endpoint() . "/{$id}");
+        return $this->httpDelete($this->endpoint() . "/{$id}");
     }
 }

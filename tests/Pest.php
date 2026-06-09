@@ -2,71 +2,34 @@
 
 declare(strict_types=1);
 
-/*
-|--------------------------------------------------------------------------
-| Test Case
-|--------------------------------------------------------------------------
-*/
-
-// Uses the base TestCase for all tests
-
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-*/
-
-// Custom expectations
-
-/*
-|--------------------------------------------------------------------------
-| Functions
-|--------------------------------------------------------------------------
-*/
+use FoundryCo\Boostr\BoostrClient;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 /**
- * Create a mock HTTP client with pre-configured responses.
+ * Create a MockClient with a sequence of responses.
  */
-function createMockHttpClient(array $responses = []): \GuzzleHttp\Client
+function createMockClient(array $responses = []): MockClient
 {
-    $mock = new \GuzzleHttp\Handler\MockHandler($responses);
-    $handlerStack = \GuzzleHttp\HandlerStack::create($mock);
-
-    return new \GuzzleHttp\Client(['handler' => $handlerStack]);
+    return new MockClient($responses);
 }
 
 /**
- * Create a mock HTTP client with history tracking.
+ * Create a MockResponse with a JSON body.
  */
-function createMockHttpClientWithHistory(array $responses, array &$history): \GuzzleHttp\Client
+function createJsonResponse(array $body, int $status = 200): MockResponse
 {
-    $mock = new \GuzzleHttp\Handler\MockHandler($responses);
-    $handlerStack = \GuzzleHttp\HandlerStack::create($mock);
-    $handlerStack->push(\GuzzleHttp\Middleware::history($history));
-
-    return new \GuzzleHttp\Client(['handler' => $handlerStack]);
+    return MockResponse::make($body, $status);
 }
 
 /**
- * Create a successful JSON response.
+ * Create an authenticated BoostrClient with queued mock responses.
  */
-function createJsonResponse(array $body, int $status = 200): \GuzzleHttp\Psr7\Response
+function createAuthenticatedClient(array $responses = []): BoostrClient
 {
-    return new \GuzzleHttp\Psr7\Response(
-        $status,
-        ['Content-Type' => 'application/json'],
-        json_encode($body)
-    );
-}
-
-/**
- * Create an authenticated Boostr client with a mock HTTP client.
- */
-function createAuthenticatedClient(array $responses = []): \FoundryCo\Boostr\BoostrClient
-{
-    $httpClient = createMockHttpClient($responses);
-    $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+    $client = new BoostrClient();
     $client->setToken('test-token');
+    $client->withMockClient(new MockClient($responses));
 
     return $client;
 }

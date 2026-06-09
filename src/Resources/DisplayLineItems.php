@@ -23,7 +23,7 @@ class DisplayLineItems extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/ios/{$ioId}/display_line_items", $params);
+        $response = $this->httpGet("/ios/{$ioId}/display_line_items", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -37,7 +37,7 @@ class DisplayLineItems extends Resource
      */
     public function findForIo(int $ioId, int $displayLineItemId): array
     {
-        return $this->client->get("/ios/{$ioId}/display_line_items/{$displayLineItemId}");
+        return $this->httpGet("/ios/{$ioId}/display_line_items/{$displayLineItemId}");
     }
 
     /**
@@ -45,7 +45,7 @@ class DisplayLineItems extends Resource
      */
     public function createForIo(int $ioId, array $data): array
     {
-        return $this->client->post("/ios/{$ioId}/display_line_items", [
+        return $this->httpPost("/ios/{$ioId}/display_line_items", [
             'display_line_item' => $data,
         ]);
     }
@@ -55,7 +55,7 @@ class DisplayLineItems extends Resource
      */
     public function updateForIo(int $ioId, int $displayLineItemId, array $data): array
     {
-        return $this->client->put("/ios/{$ioId}/display_line_items/{$displayLineItemId}", [
+        return $this->httpPut("/ios/{$ioId}/display_line_items/{$displayLineItemId}", [
             'display_line_item' => $data,
         ]);
     }

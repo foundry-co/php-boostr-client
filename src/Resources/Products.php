@@ -16,7 +16,7 @@ class Products extends Resource
      */
     public function update(int $id, array $data): array
     {
-        return $this->client->put($this->endpoint() . "/{$id}", [
+        return $this->httpPut($this->endpoint() . "/{$id}", [
             'product' => $data,
         ]);
     }

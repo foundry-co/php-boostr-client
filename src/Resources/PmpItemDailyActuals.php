@@ -39,7 +39,7 @@ class PmpItemDailyActuals extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals", $params);
+        $response = $this->httpGet("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -53,7 +53,7 @@ class PmpItemDailyActuals extends Resource
      */
     public function findForPmpItem(int $pmpId, int $pmpItemId, int $dailyActualId): array
     {
-        return $this->client->get("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}");
+        return $this->httpGet("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}");
     }
 
     /**
@@ -61,7 +61,7 @@ class PmpItemDailyActuals extends Resource
      */
     public function createForPmpItem(int $pmpId, int $pmpItemId, array $data): array
     {
-        return $this->client->post("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals", [
+        return $this->httpPost("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals", [
             'pmp_item_daily_actual' => $data,
         ]);
     }
@@ -71,7 +71,7 @@ class PmpItemDailyActuals extends Resource
      */
     public function updateForPmpItem(int $pmpId, int $pmpItemId, int $dailyActualId, array $data): array
     {
-        return $this->client->put("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}", [
+        return $this->httpPut("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}", [
             'pmp_item_daily_actual' => $data,
         ]);
     }
@@ -81,6 +81,6 @@ class PmpItemDailyActuals extends Resource
      */
     public function deleteForPmpItem(int $pmpId, int $pmpItemId, int $dailyActualId): array
     {
-        return $this->client->delete("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}");
+        return $this->httpDelete("/pmps/{$pmpId}/pmp_items/{$pmpItemId}/pmp_item_daily_actuals/{$dailyActualId}");
     }
 }

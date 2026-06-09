@@ -35,6 +35,6 @@ class DealAccess extends Resource
      */
     public function forDeal(int $dealId): array
     {
-        return $this->client->get("/deals_access/{$dealId}");
+        return $this->httpGet("/deals_access/{$dealId}");
     }
 }

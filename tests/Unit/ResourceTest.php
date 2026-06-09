@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use FoundryCo\Boostr\BoostrClient;
 use FoundryCo\Boostr\Resources\Accounts;
 use FoundryCo\Boostr\Resources\Activities;
 use FoundryCo\Boostr\Resources\ContentFees;
@@ -14,6 +15,8 @@ use FoundryCo\Boostr\Resources\PmpItemDailyActuals;
 use FoundryCo\Boostr\Resources\PmpItems;
 use FoundryCo\Boostr\Support\PaginatedResponse;
 use FoundryCo\Boostr\Support\QueryBuilder;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 describe('Resource base functionality', function () {
     describe('all()', function () {
@@ -24,7 +27,7 @@ describe('Resource base functionality', function () {
             ];
 
             $client = createAuthenticatedClient([
-                createJsonResponse($responseData),
+                MockResponse::make($responseData, 200),
             ]);
 
             $result = $client->accounts()->all();
@@ -35,7 +38,7 @@ describe('Resource base functionality', function () {
 
         it('accepts array query parameters', function () {
             $client = createAuthenticatedClient([
-                createJsonResponse([['id' => 1]]),
+                MockResponse::make([['id' => 1]], 200),
             ]);
 
             $result = $client->accounts()->all(['page' => 2]);
@@ -46,7 +49,7 @@ describe('Resource base functionality', function () {
 
         it('accepts QueryBuilder', function () {
             $client = createAuthenticatedClient([
-                createJsonResponse([['id' => 1]]),
+                MockResponse::make([['id' => 1]], 200),
             ]);
 
             $query = QueryBuilder::make()->page(3);
@@ -57,35 +60,33 @@ describe('Resource base functionality', function () {
         });
 
         it('applies filter=all by default', function () {
-            $history = [];
-            $httpClient = createMockHttpClientWithHistory([
-                createJsonResponse([['id' => 1]]),
-            ], $history);
+            $mockClient = new MockClient([
+                MockResponse::make([['id' => 1]], 200),
+            ]);
 
-            $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+            $client = new BoostrClient();
             $client->setToken('test-token');
+            $client->withMockClient($mockClient);
             $client->accounts()->all();
 
-            expect($history)->toHaveCount(1);
-            $request = $history[0]['request'];
-            parse_str($request->getUri()->getQuery(), $query);
+            $psrRequest = $mockClient->getLastResponse()->getPsrRequest();
+            parse_str($psrRequest->getUri()->getQuery(), $query);
             expect($query)->toHaveKey('filter');
             expect($query['filter'])->toBe('all');
         });
 
         it('allows overriding the default filter', function () {
-            $history = [];
-            $httpClient = createMockHttpClientWithHistory([
-                createJsonResponse([['id' => 1]]),
-            ], $history);
+            $mockClient = new MockClient([
+                MockResponse::make([['id' => 1]], 200),
+            ]);
 
-            $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+            $client = new BoostrClient();
             $client->setToken('test-token');
+            $client->withMockClient($mockClient);
             $client->accounts()->all(['filter' => 'mine']);
 
-            expect($history)->toHaveCount(1);
-            $request = $history[0]['request'];
-            parse_str($request->getUri()->getQuery(), $query);
+            $psrRequest = $mockClient->getLastResponse()->getPsrRequest();
+            parse_str($psrRequest->getUri()->getQuery(), $query);
             expect($query['filter'])->toBe('mine');
         });
     });
@@ -95,7 +96,7 @@ describe('Resource base functionality', function () {
             $accountData = ['id' => 123, 'name' => 'Test Account'];
 
             $client = createAuthenticatedClient([
-                createJsonResponse($accountData),
+                MockResponse::make($accountData, 200),
             ]);
 
             $result = $client->accounts()->find(123);
@@ -106,11 +107,8 @@ describe('Resource base functionality', function () {
 
     describe('query()', function () {
         it('returns new QueryBuilder instance', function () {
-            $client = createAuthenticatedClient([]);
-            $accounts = $client->accounts();
-
-            $query = $accounts->query();
-
+            $client = new BoostrClient();
+            $query = $client->accounts()->query();
             expect($query)->toBeInstanceOf(QueryBuilder::class);
         });
     });
@@ -124,7 +122,7 @@ describe('Activities resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($activitiesData),
+            MockResponse::make($activitiesData, 200),
         ]);
 
         $result = $client->activities()->all();
@@ -136,7 +134,7 @@ describe('Activities resource', function () {
         $activityData = ['id' => 1, 'activity_type_name' => 'Call'];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($activityData),
+            MockResponse::make($activityData, 200),
         ]);
 
         $result = $client->activities()->find(1);
@@ -152,7 +150,7 @@ describe('ContentFees resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($contentFeesData),
+            MockResponse::make($contentFeesData, 200),
         ]);
 
         $result = $client->contentFees()->forIo(100);
@@ -165,7 +163,7 @@ describe('ContentFees resource', function () {
         $contentFeeData = ['id' => 1, 'io_id' => 100, 'budget' => 5000];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($contentFeeData),
+            MockResponse::make($contentFeeData, 200),
         ]);
 
         $result = $client->contentFees()->findForIo(100, 1);
@@ -181,7 +179,7 @@ describe('DealProducts resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($dealProductsData),
+            MockResponse::make($dealProductsData, 200),
         ]);
 
         $result = $client->dealProducts()->forDeal(50);
@@ -194,7 +192,7 @@ describe('DealProducts resource', function () {
         $dealProductData = ['id' => 1, 'deal_id' => 50, 'product_name' => 'Display'];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($dealProductData),
+            MockResponse::make($dealProductData, 200),
         ]);
 
         $result = $client->dealProducts()->findForDeal(50, 1);
@@ -210,7 +208,7 @@ describe('DisplayLineItems resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($lineItemsData),
+            MockResponse::make($lineItemsData, 200),
         ]);
 
         $result = $client->displayLineItems()->forIo(100);
@@ -226,7 +224,7 @@ describe('IoLineItems resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($lineItemsData),
+            MockResponse::make($lineItemsData, 200),
         ]);
 
         $result = $client->ioLineItems()->forIo(100);
@@ -238,7 +236,7 @@ describe('IoLineItems resource', function () {
         $lineItemData = ['id' => 1, 'line_name' => 'Q1 Sponsorship'];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($lineItemData),
+            MockResponse::make($lineItemData, 200),
         ]);
 
         $result = $client->ioLineItems()->findForIo(100, 1);
@@ -249,14 +247,14 @@ describe('IoLineItems resource', function () {
 
 describe('ItemizedCosts resource', function () {
     it('throws exception for global all()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->itemizedCosts()->all())
             ->toThrow(BadMethodCallException::class);
     });
 
     it('throws exception for global find()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->itemizedCosts()->find(1))
             ->toThrow(BadMethodCallException::class);
@@ -268,7 +266,7 @@ describe('ItemizedCosts resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($costsData),
+            MockResponse::make($costsData, 200),
         ]);
 
         $result = $client->itemizedCosts()->forLineItem(100, 50);
@@ -279,7 +277,7 @@ describe('ItemizedCosts resource', function () {
 
 describe('MediaPlanLineItems resource', function () {
     it('throws exception for global all()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->mediaPlanLineItems()->all())
             ->toThrow(BadMethodCallException::class);
@@ -291,7 +289,7 @@ describe('MediaPlanLineItems resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($lineItemsData),
+            MockResponse::make($lineItemsData, 200),
         ]);
 
         $result = $client->mediaPlanLineItems()->forMediaPlan(100);
@@ -302,7 +300,7 @@ describe('MediaPlanLineItems resource', function () {
 
 describe('PmpItems resource', function () {
     it('throws exception for global all()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->pmpItems()->all())
             ->toThrow(BadMethodCallException::class);
@@ -314,7 +312,7 @@ describe('PmpItems resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($pmpItemsData),
+            MockResponse::make($pmpItemsData, 200),
         ]);
 
         $result = $client->pmpItems()->forPmp(100);
@@ -325,7 +323,7 @@ describe('PmpItems resource', function () {
 
 describe('PmpItemDailyActuals resource', function () {
     it('throws exception for global all()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->pmpItemDailyActuals()->all())
             ->toThrow(BadMethodCallException::class);
@@ -337,7 +335,7 @@ describe('PmpItemDailyActuals resource', function () {
         ];
 
         $client = createAuthenticatedClient([
-            createJsonResponse($actualsData),
+            MockResponse::make($actualsData, 200),
         ]);
 
         $result = $client->pmpItemDailyActuals()->forPmpItem(100, 50);
@@ -348,28 +346,28 @@ describe('PmpItemDailyActuals resource', function () {
 
 describe('Resources without individual retrieval', function () {
     it('ActivityTypes throws exception for find()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->activityTypes()->find(1))
             ->toThrow(BadMethodCallException::class);
     });
 
     it('AgreementStatuses throws exception for find()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->agreementStatuses()->find(1))
             ->toThrow(BadMethodCallException::class);
     });
 
     it('AgreementTypes throws exception for find()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->agreementTypes()->find(1))
             ->toThrow(BadMethodCallException::class);
     });
 
     it('TrafficLineItems throws exception for find()', function () {
-        $client = createAuthenticatedClient([]);
+        $client = new BoostrClient();
 
         expect(fn () => $client->trafficLineItems()->find(1))
             ->toThrow(BadMethodCallException::class);

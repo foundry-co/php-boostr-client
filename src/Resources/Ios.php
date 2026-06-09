@@ -16,7 +16,7 @@ class Ios extends Resource
      */
     public function findByDeal(int $dealId): array
     {
-        $deal = $this->client->get("/deals/{$dealId}", [], \FoundryCo\Boostr\BoostrClient::ACCEPT_DATAEXPORT);
+        $deal = $this->httpGet("/deals/{$dealId}", [], \FoundryCo\Boostr\BoostrConnector::ACCEPT_DATAEXPORT);
 
         if (empty($deal['io']['id'])) {
             throw new \RuntimeException("No IO found for deal {$dealId}");
@@ -33,7 +33,7 @@ class Ios extends Resource
      */
     public function update(int $ioId, array $data): array
     {
-        return $this->client->put("/ios/{$ioId}", [
+        return $this->httpPut("/ios/{$ioId}", [
             'io' => $data,
         ]);
     }
@@ -59,6 +59,6 @@ class Ios extends Resource
      */
     public function delete(int $ioId): array
     {
-        return $this->client->delete("/ios/{$ioId}");
+        return $this->httpDelete("/ios/{$ioId}");
     }
 }

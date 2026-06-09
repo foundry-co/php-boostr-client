@@ -38,7 +38,7 @@ class ReportItems extends Resource
      */
     public function create(int $reportUnitId, array $data): array
     {
-        return $this->client->post($this->endpoint(), [
+        return $this->httpPost($this->endpoint(), [
             'report_item' => [
                 'report_unit_id' => $reportUnitId,
                 'data' => $data,
@@ -54,12 +54,10 @@ class ReportItems extends Resource
      */
     public function deleteItems(int $reportUnitId, array $ids): array
     {
-        return $this->client->request('DELETE', '/reports/items', [
-            'json' => [
-                'ids' => $ids,
-                'report_item' => [
-                    'report_unit_id' => $reportUnitId,
-                ],
+        return $this->httpDelete('/reports/items', [
+            'ids' => $ids,
+            'report_item' => [
+                'report_unit_id' => $reportUnitId,
             ],
         ]);
     }

@@ -23,7 +23,7 @@ class DealProducts extends Resource
         $page = $params['page'] ?? 1;
         $perPage = $params['per_page'] ?? 1000;
 
-        $response = $this->client->get("/deals/{$dealId}/deal_products", $params);
+        $response = $this->httpGet("/deals/{$dealId}/deal_products", $params);
 
         return new PaginatedResponse(
             data: $response,
@@ -37,7 +37,7 @@ class DealProducts extends Resource
      */
     public function findForDeal(int $dealId, int $dealProductId): array
     {
-        return $this->client->get("/deals/{$dealId}/deal_products/{$dealProductId}");
+        return $this->httpGet("/deals/{$dealId}/deal_products/{$dealProductId}");
     }
 
     /**
@@ -45,7 +45,7 @@ class DealProducts extends Resource
      */
     public function createForDeal(int $dealId, array $data): array
     {
-        return $this->client->post("/deals/{$dealId}/deal_products", [
+        return $this->httpPost("/deals/{$dealId}/deal_products", [
             'deal_product' => $data,
         ]);
     }
@@ -55,7 +55,7 @@ class DealProducts extends Resource
      */
     public function updateForDeal(int $dealId, int $dealProductId, array $data): array
     {
-        return $this->client->put("/deals/{$dealId}/deal_products/{$dealProductId}", [
+        return $this->httpPut("/deals/{$dealId}/deal_products/{$dealProductId}", [
             'deal_product' => $data,
         ]);
     }
@@ -65,6 +65,6 @@ class DealProducts extends Resource
      */
     public function deleteForDeal(int $dealId, int $dealProductId): array
     {
-        return $this->client->delete("/deals/{$dealId}/deal_products/{$dealProductId}");
+        return $this->httpDelete("/deals/{$dealId}/deal_products/{$dealProductId}");
     }
 }

@@ -48,6 +48,6 @@ class MergeAccounts extends Resource
             $data['merge_settings'] = $mergeSettings;
         }
 
-        return $this->client->post($this->endpoint(), $data);
+        return $this->httpPost($this->endpoint(), $data);
     }
 }

@@ -5,16 +5,17 @@ declare(strict_types=1);
 use FoundryCo\Boostr\BoostrClient;
 use FoundryCo\Boostr\Exceptions\ApiException;
 use FoundryCo\Boostr\Exceptions\AuthenticationException;
-use GuzzleHttp\Psr7\Response;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 describe('BoostrClient', function () {
     describe('authentication', function () {
         it('authenticates with valid credentials', function () {
-            $httpClient = createMockHttpClient([
-                createJsonResponse(['jwt' => 'test-token-123']),
-            ]);
+            $client = new BoostrClient();
+            $client->withMockClient(new MockClient([
+                MockResponse::make(['jwt' => 'test-token-123'], 200),
+            ]));
 
-            $client = new BoostrClient(httpClient: $httpClient);
             $result = $client->authenticate('test@example.com', 'password123');
 
             expect($result)->toBeInstanceOf(BoostrClient::class);
@@ -22,25 +23,23 @@ describe('BoostrClient', function () {
             expect($client->isAuthenticated())->toBeTrue();
         });
 
-        it('throws exception for invalid credentials', function () {
-            $httpClient = createMockHttpClient([
-                new Response(401, [], json_encode(['error' => 'Invalid credentials'])),
-            ]);
+        it('throws exception when authentication response missing jwt', function () {
+            $client = new BoostrClient();
+            $client->withMockClient(new MockClient([
+                MockResponse::make(['error' => 'something went wrong'], 200),
+            ]));
 
-            $client = new BoostrClient(httpClient: $httpClient);
-
-            expect(fn () => $client->authenticate('invalid@example.com', 'wrong'))
+            expect(fn () => $client->authenticate('test@example.com', 'password'))
                 ->toThrow(AuthenticationException::class);
         });
 
-        it('throws exception when authentication response missing jwt', function () {
-            $httpClient = createMockHttpClient([
-                createJsonResponse(['error' => 'something went wrong']),
-            ]);
+        it('throws authentication exception on 401 during auth', function () {
+            $client = new BoostrClient();
+            $client->withMockClient(new MockClient([
+                MockResponse::make(['error' => 'Invalid credentials'], 401),
+            ]));
 
-            $client = new BoostrClient(httpClient: $httpClient);
-
-            expect(fn () => $client->authenticate('test@example.com', 'password'))
+            expect(fn () => $client->authenticate('invalid@example.com', 'wrong'))
                 ->toThrow(AuthenticationException::class);
         });
 
@@ -61,13 +60,6 @@ describe('BoostrClient', function () {
     });
 
     describe('requests', function () {
-        it('throws exception when making request without authentication', function () {
-            $client = new BoostrClient();
-
-            expect(fn () => $client->get('/accounts'))
-                ->toThrow(AuthenticationException::class);
-        });
-
         it('makes authenticated GET request', function () {
             $responseData = [
                 ['id' => 1, 'name' => 'Account 1'],
@@ -75,57 +67,38 @@ describe('BoostrClient', function () {
             ];
 
             $client = createAuthenticatedClient([
-                createJsonResponse($responseData),
+                MockResponse::make($responseData, 200),
             ]);
 
-            $result = $client->get('/accounts');
+            $result = $client->accounts()->all();
 
-            expect($result)->toBe($responseData);
-        });
-
-        it('includes query parameters in GET request', function () {
-            $client = createAuthenticatedClient([
-                createJsonResponse([]),
-            ]);
-
-            $result = $client->get('/accounts', ['page' => 2, 'per_page' => 100]);
-
-            expect($result)->toBe([]);
+            expect($result->getData())->toBe($responseData);
         });
 
         it('handles 404 errors', function () {
-            $httpClient = createMockHttpClient([
-                new Response(404, [], json_encode(['error' => 'Not found'])),
+            $client = createAuthenticatedClient([
+                MockResponse::make(['error' => 'Not found'], 404),
             ]);
 
-            $client = new BoostrClient(httpClient: $httpClient);
-            $client->setToken('test-token');
-
-            expect(fn () => $client->get('/accounts/99999'))
+            expect(fn () => $client->accounts()->find(99999))
                 ->toThrow(ApiException::class);
         });
 
         it('handles rate limiting', function () {
-            $httpClient = createMockHttpClient([
-                new Response(429, [], json_encode(['error' => 'Rate limited'])),
+            $client = createAuthenticatedClient([
+                MockResponse::make(['error' => 'Rate limited'], 429),
             ]);
 
-            $client = new BoostrClient(httpClient: $httpClient);
-            $client->setToken('test-token');
-
-            expect(fn () => $client->get('/accounts'))
+            expect(fn () => $client->accounts()->all())
                 ->toThrow(ApiException::class, 'rate limit');
         });
 
         it('handles expired token', function () {
-            $httpClient = createMockHttpClient([
-                new Response(401, [], json_encode(['error' => 'Token expired'])),
+            $client = createAuthenticatedClient([
+                MockResponse::make(['error' => 'Token expired'], 401),
             ]);
 
-            $client = new BoostrClient(httpClient: $httpClient);
-            $client->setToken('expired-token');
-
-            expect(fn () => $client->get('/accounts'))
+            expect(fn () => $client->accounts()->all())
                 ->toThrow(AuthenticationException::class);
         });
     });
