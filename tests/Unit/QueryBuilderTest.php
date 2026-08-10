@@ -17,51 +17,98 @@ describe('QueryBuilder', function () {
         it('filters by created after date string', function () {
             $query = QueryBuilder::make()->createdAfter('2023-01-01');
 
-            expect($query->toArray())->toBe(['created_start' => '2023-01-01']);
+            expect($query->toArray())->toBe([
+                'created_at' => '2023-01-01',
+                'created_at_condition' => '>=',
+            ]);
         });
 
         it('filters by created before date string', function () {
             $query = QueryBuilder::make()->createdBefore('2023-12-31');
 
-            expect($query->toArray())->toBe(['created_end' => '2023-12-31']);
+            expect($query->toArray())->toBe([
+                'created_at' => '2023-12-31',
+                'created_at_condition' => '<=',
+            ]);
+        });
+
+        it('filters by created between date strings', function () {
+            $query = QueryBuilder::make()->createdBetween('2023-01-01', '2023-12-31');
+
+            expect($query->toArray())->toBe([
+                'created_at_start' => '2023-01-01',
+                'created_at_end' => '2023-12-31',
+            ]);
         });
 
         it('filters by updated after date string', function () {
             $query = QueryBuilder::make()->updatedAfter('2023-06-01');
 
-            expect($query->toArray())->toBe(['updated_start' => '2023-06-01']);
+            expect($query->toArray())->toBe([
+                'updated_at' => '2023-06-01',
+                'updated_at_condition' => '>=',
+            ]);
         });
 
         it('filters by updated before date string', function () {
             $query = QueryBuilder::make()->updatedBefore('2023-06-30');
 
-            expect($query->toArray())->toBe(['updated_end' => '2023-06-30']);
+            expect($query->toArray())->toBe([
+                'updated_at' => '2023-06-30',
+                'updated_at_condition' => '<=',
+            ]);
+        });
+
+        it('filters by updated between date strings', function () {
+            $query = QueryBuilder::make()->updatedBetween('2023-06-01', '2023-06-30');
+
+            expect($query->toArray())->toBe([
+                'updated_at_start' => '2023-06-01',
+                'updated_at_end' => '2023-06-30',
+            ]);
         });
 
         it('accepts DateTime objects', function () {
             $date = new DateTime('2023-03-15');
             $query = QueryBuilder::make()->createdAfter($date);
 
-            expect($query->toArray())->toBe(['created_start' => '2023-03-15']);
+            expect($query->toArray())->toBe([
+                'created_at' => '2023-03-15',
+                'created_at_condition' => '>=',
+            ]);
         });
 
         it('accepts DateTimeImmutable objects', function () {
             $date = new DateTimeImmutable('2023-07-20');
             $query = QueryBuilder::make()->updatedBefore($date);
 
-            expect($query->toArray())->toBe(['updated_end' => '2023-07-20']);
+            expect($query->toArray())->toBe([
+                'updated_at' => '2023-07-20',
+                'updated_at_condition' => '<=',
+            ]);
         });
 
         it('combines multiple date filters', function () {
             $query = QueryBuilder::make()
                 ->createdAfter('2023-01-01')
-                ->createdBefore('2023-12-31')
-                ->updatedAfter('2023-06-01');
+                ->updatedBetween('2023-06-01', '2023-06-30');
 
             expect($query->toArray())->toBe([
-                'created_start' => '2023-01-01',
-                'created_end' => '2023-12-31',
-                'updated_start' => '2023-06-01',
+                'created_at' => '2023-01-01',
+                'created_at_condition' => '>=',
+                'updated_at_start' => '2023-06-01',
+                'updated_at_end' => '2023-06-30',
+            ]);
+        });
+
+        it('createdBefore overwrites createdAfter condition on the same key', function () {
+            $query = QueryBuilder::make()
+                ->createdAfter('2023-01-01')
+                ->createdBefore('2023-12-31');
+
+            expect($query->toArray())->toBe([
+                'created_at' => '2023-12-31',
+                'created_at_condition' => '<=',
             ]);
         });
     });
@@ -161,20 +208,18 @@ describe('QueryBuilder', function () {
         it('can chain all methods', function () {
             $query = QueryBuilder::make()
                 ->page(2)
-                ->createdAfter('2023-01-01')
-                ->createdBefore('2023-12-31')
-                ->updatedAfter('2023-06-01')
-                ->updatedBefore('2023-06-30')
+                ->createdBetween('2023-01-01', '2023-12-31')
+                ->updatedBetween('2023-06-01', '2023-06-30')
                 ->filter('all')
                 ->where('status', 'active')
                 ->where('type', 'advertiser');
 
             expect($query->toArray())->toBe([
                 'page' => 2,
-                'created_start' => '2023-01-01',
-                'created_end' => '2023-12-31',
-                'updated_start' => '2023-06-01',
-                'updated_end' => '2023-06-30',
+                'created_at_start' => '2023-01-01',
+                'created_at_end' => '2023-12-31',
+                'updated_at_start' => '2023-06-01',
+                'updated_at_end' => '2023-06-30',
                 'filter' => 'all',
                 'status' => 'active',
                 'type' => 'advertiser',

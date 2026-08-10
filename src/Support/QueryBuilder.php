@@ -19,28 +19,48 @@ class QueryBuilder
 
     public function createdAfter(DateTimeInterface|string $date): self
     {
-        $this->params['created_start'] = $this->formatDate($date);
+        $this->params['created_at'] = $this->formatDate($date);
+        $this->params['created_at_condition'] = '>=';
 
         return $this;
     }
 
     public function createdBefore(DateTimeInterface|string $date): self
     {
-        $this->params['created_end'] = $this->formatDate($date);
+        $this->params['created_at'] = $this->formatDate($date);
+        $this->params['created_at_condition'] = '<=';
+
+        return $this;
+    }
+
+    public function createdBetween(DateTimeInterface|string $startDate, DateTimeInterface|string $endDate): self
+    {
+        $this->params['created_at_start'] = $this->formatDate($startDate);
+        $this->params['created_at_end'] = $this->formatDate($endDate);
 
         return $this;
     }
 
     public function updatedAfter(DateTimeInterface|string $date): self
     {
-        $this->params['updated_start'] = $this->formatDate($date);
+        $this->params['updated_at'] = $this->formatDate($date);
+        $this->params['updated_at_condition'] = '>=';
 
         return $this;
     }
 
     public function updatedBefore(DateTimeInterface|string $date): self
     {
-        $this->params['updated_end'] = $this->formatDate($date);
+        $this->params['updated_at'] = $this->formatDate($date);
+        $this->params['updated_at_condition'] = '<=';
+
+        return $this;
+    }
+
+    public function updatedBetween(DateTimeInterface|string $startDate, DateTimeInterface|string $endDate): self
+    {
+        $this->params['updated_at_start'] = $this->formatDate($startDate);
+        $this->params['updated_at_end'] = $this->formatDate($endDate);
 
         return $this;
     }
