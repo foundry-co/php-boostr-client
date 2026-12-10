@@ -278,6 +278,54 @@ describe('ItemizedCosts resource', function () {
 });
 
 describe('MediaPlanLineItems resource', function () {
+    describe('removeFromMediaPlan()', function () {
+        it('posts to the internal remove endpoint with Accept: application/json', function () {
+            $history = [];
+            $httpClient = createMockHttpClientWithHistory([
+                new \GuzzleHttp\Psr7\Response(200, ['Content-Type' => 'application/json'], '"ok"'),
+            ], $history);
+
+            $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+            $client->setToken('test-token');
+            $result = $client->mediaPlanLineItems()->removeFromMediaPlan(46044, [320813]);
+
+            expect($result)->toBe(['result' => 'ok']);
+            expect($history)->toHaveCount(1);
+            $request = $history[0]['request'];
+            expect($request->getMethod())->toBe('POST');
+            expect($request->getUri()->getPath())->toBe('/api/media_plans/remove_package_and_lines');
+            expect($request->getHeaderLine('Accept'))->toBe('application/json');
+            expect($request->getHeaderLine('Authorization'))->toBe('Bearer test-token');
+            expect(json_decode((string) $request->getBody(), true))->toBe([
+                'package_ids' => [],
+                'line_item_ids' => [320813],
+                'id' => 46044,
+            ]);
+        });
+
+        it('passes package ids through', function () {
+            $history = [];
+            $httpClient = createMockHttpClientWithHistory([
+                new \GuzzleHttp\Psr7\Response(200, [], '"ok"'),
+            ], $history);
+
+            $client = new \FoundryCo\Boostr\BoostrClient(httpClient: $httpClient);
+            $client->setToken('test-token');
+            $client->mediaPlanLineItems()->removeFromMediaPlan(1, [2, 3], [9]);
+
+            expect(json_decode((string) $history[0]['request']->getBody(), true)['package_ids'])->toBe([9]);
+        });
+
+        it('throws ApiException on 404', function () {
+            $client = createAuthenticatedClient([
+                createJsonResponse(['error' => 'Route not found'], 404),
+            ]);
+
+            expect(fn () => $client->mediaPlanLineItems()->removeFromMediaPlan(46044, [320813]))
+                ->toThrow(\FoundryCo\Boostr\Exceptions\ApiException::class);
+        });
+    });
+
     it('throws exception for global all()', function () {
         $client = createAuthenticatedClient([]);
 

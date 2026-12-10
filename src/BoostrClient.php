@@ -58,6 +58,7 @@ class BoostrClient
     protected const DEFAULT_BASE_URL = 'https://app.boostr.com';
     public const ACCEPT_PUBLIC = 'application/vnd.boostr.public, application/json';
     public const ACCEPT_DATAEXPORT = 'application/vnd.boostr.dataexport, application/json';
+    public const ACCEPT_JSON = 'application/json';
 
     public function __construct(
         ?string $baseUrl = null,
@@ -155,9 +156,9 @@ class BoostrClient
      * @throws AuthenticationException
      * @throws ApiException
      */
-    public function post(string $endpoint, array $data = []): array
+    public function post(string $endpoint, array $data = [], ?string $accept = null): array
     {
-        return $this->request('POST', $endpoint, ['json' => $data]);
+        return $this->request('POST', $endpoint, $this->withAccept(['json' => $data], $accept));
     }
 
     /**
@@ -166,9 +167,9 @@ class BoostrClient
      * @throws AuthenticationException
      * @throws ApiException
      */
-    public function put(string $endpoint, array $data = []): array
+    public function put(string $endpoint, array $data = [], ?string $accept = null): array
     {
-        return $this->request('PUT', $endpoint, ['json' => $data]);
+        return $this->request('PUT', $endpoint, $this->withAccept(['json' => $data], $accept));
     }
 
     /**
@@ -177,9 +178,9 @@ class BoostrClient
      * @throws AuthenticationException
      * @throws ApiException
      */
-    public function patch(string $endpoint, array $data = []): array
+    public function patch(string $endpoint, array $data = [], ?string $accept = null): array
     {
-        return $this->request('PATCH', $endpoint, ['json' => $data]);
+        return $this->request('PATCH', $endpoint, $this->withAccept(['json' => $data], $accept));
     }
 
     /**
@@ -188,9 +189,21 @@ class BoostrClient
      * @throws AuthenticationException
      * @throws ApiException
      */
-    public function delete(string $endpoint): array
+    public function delete(string $endpoint, ?string $accept = null): array
     {
-        return $this->request('DELETE', $endpoint);
+        return $this->request('DELETE', $endpoint, $this->withAccept([], $accept));
+    }
+
+    /**
+     * Add a per-request Accept header override to request options.
+     */
+    protected function withAccept(array $options, ?string $accept): array
+    {
+        if ($accept !== null) {
+            $options['headers'] = ['Accept' => $accept];
+        }
+
+        return $options;
     }
 
     /**
@@ -244,6 +257,9 @@ class BoostrClient
 
     /**
      * Decode a JSON response.
+     *
+     * Non-array JSON bodies (e.g. the string "ok") are normalised to ['result' => <value>]
+     * so callers always receive an array.
      */
     protected function decodeResponse(ResponseInterface $response): array
     {
@@ -259,7 +275,7 @@ class BoostrClient
             throw new ApiException('Failed to decode JSON response: ' . json_last_error_msg());
         }
 
-        return $decoded;
+        return is_array($decoded) ? $decoded : ['result' => $decoded];
     }
 
     /**
