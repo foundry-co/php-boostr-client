@@ -240,6 +240,7 @@ $client->itemizedCosts()->findForLineItem($ioId, $lineItemId, $costId);
 // Media Plan Line Items
 $client->mediaPlanLineItems()->forMediaPlan($mediaPlanId);
 $client->mediaPlanLineItems()->findForMediaPlan($mediaPlanId, $lineItemId);
+$client->mediaPlanLineItems()->removeFromMediaPlan($mediaPlanId, [$lineItemId]); // undocumented UI endpoint; returns ['result' => 'ok']
 
 // PMP Items
 $client->pmpItems()->forPmp($pmpId);
